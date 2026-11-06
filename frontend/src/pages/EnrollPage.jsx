@@ -1,8 +1,19 @@
-import React, { useState, useRef, useEffect } from 'react';
-import './EnrollPage.css'; // Optional: for custom styling
+import React, { useState, useRef } from 'react';
+import Webcam from 'react-webcam';
+import './EnrollPage.css';
+
+const cameraConstraints = { width: 1280, height: 720, facingMode: 'user' };
+
+function dataUrlToBlob(dataUrl) {
+  const [header, encoded] = dataUrl.split(',');
+  const mime = header.match(/:(.*?);/)?.[1] || 'image/jpeg';
+  const binary = atob(encoded);
+  const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
+  return new Blob([bytes], { type: mime });
+}
 
 export default function EnrollPage() {
-  const videoRef = useRef(null);
+  const webcamRef = useRef(null);
   const [formData, setFormData] = useState({
     employee_code: '',
     full_name: '',
@@ -13,63 +24,32 @@ export default function EnrollPage() {
   const [status, setStatus] = useState({ message: '', error: false });
   const [loading, setLoading] = useState(false);
 
-  // Start webcam on component mount
-  useEffect(() => {
-    async function setupCamera() {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-        }
-      } catch (err) {
-        setStatus({ message: "Camera access denied or unavailable: " + err.message, error: true });
-      }
-    }
-    setupCamera();
-
-    // Cleanup: stop camera stream on unmount
-    return () => {
-      if (videoRef.current && videoRef.current.srcObject) {
-        const tracks = videoRef.current.srcObject.getTracks();
-        tracks.forEach(track => track.stop());
-      }
-    };
-  }, []);
-
-  // Handle text input changes
   const handleInputChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  // Capture a frame from the video stream
   const capturePhoto = () => {
-    if (capturedPhotos.length >= 5) {
-      alert("You can capture a maximum of 5 photos.");
+    if (capturedPhotos.length >= 7) {
+      alert("You can capture a maximum of 7 photos.");
       return;
     }
 
-    const video = videoRef.current;
-    const canvas = document.createElement('canvas');
-    canvas.width = video.videoWidth || 640;
-    canvas.height = video.videoHeight || 480;
-    const ctx = canvas.getContext('2d');
-    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-
-    canvas.toBlob((blob) => {
-      setCapturedPhotos((prev) => [...prev, blob]);
-    }, 'image/jpeg', 0.95);
+    const screenshot = webcamRef.current?.getScreenshot();
+    if (!screenshot) {
+      setStatus({ message: 'The camera is not ready. Please wait and try again.', error: true });
+      return;
+    }
+    setCapturedPhotos((prev) => [...prev, screenshot]);
   };
 
-  // Remove a captured photo preview
   const removePhoto = (index) => {
     setCapturedPhotos(capturedPhotos.filter((_, i) => i !== index));
   };
 
-  // Submit form data and photo blobs to FastAPI
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (capturedPhotos.length < 3) {
-      setStatus({ message: "Please capture at least 3 photos for accurate face embedding.", error: true });
+    if (capturedPhotos.length < 4) {
+      setStatus({ message: "Please capture at least 4 photos for accurate face embedding.", error: true });
       return;
     }
 
@@ -82,8 +62,8 @@ export default function EnrollPage() {
     data.append("department", formData.department);
     data.append("email", formData.email);
 
-    capturedPhotos.forEach((blob, index) => {
-      data.append("photos", blob, `photo_${index + 1}.jpg`);
+    capturedPhotos.forEach((photo, index) => {
+      data.append("photos", dataUrlToBlob(photo), `photo_${index + 1}.jpg`);
     });
 
     try {
@@ -96,7 +76,6 @@ export default function EnrollPage() {
 
       if (response.ok) {
         setStatus({ message: "Success! " + result.message, error: false });
-        // Reset form
         setFormData({ employee_code: '', full_name: '', department: '', email: '' });
         setCapturedPhotos([]);
       } else {
@@ -113,78 +92,15 @@ export default function EnrollPage() {
     <div className="enroll-container">
       <h2>Admin Portal: Employee Enrollment</h2>
       <p className="subtitle">Capture 3–5 clear photos of the employee to build their face template[cite: 1].</p>
-
       <form onSubmit={handleSubmit} className="enroll-form">
-        <div className="form-group">
-          <label>Employee Code</label>
-          <input 
-            type="text" 
-            name="employee_code" 
-            value={formData.employee_code} 
-            onChange={handleInputChange} 
-            required 
-          />
-        </div>
-
-        <div className="form-group">
-          <label>Full Name</label>
-          <input 
-            type="text" 
-            name="full_name" 
-            value={formData.full_name} 
-            onChange={handleInputChange} 
-            required 
-          />
-        </div>
-
-        <div className="form-group">
-          <label>Department</label>
-          <input 
-            type="text" 
-            name="department" 
-            value={formData.department} 
-            onChange={handleInputChange} 
-            required 
-          />
-        </div>
-
-        <div className="form-group">
-          <label>Email Address</label>
-          <input 
-            type="email" 
-            name="email" 
-            value={formData.email} 
-            onChange={handleInputChange} 
-            required 
-          />
-        </div>
-
-        <div className="camera-section">
-          <label>Live Camera Stream</label>
-          <video ref={videoRef} autoPlay playsInline muted className="webcam-view" />
-          <button type="button" onClick={capturePhoto} className="btn-capture">
-            📸 Capture Photo ({capturedPhotos.length}/5)
-          </button>
-        </div>
-
-        <div className="preview-container">
-          {capturedPhotos.map((blob, index) => (
-            <div key={index} className="thumb-wrapper">
-              <img src={URL.createObjectURL(blob)} alt={`Capture ${index + 1}`} className="thumb" />
-              <button type="button" onClick={() => removePhoto(index)} className="btn-remove">×</button>
-            </div>
-          ))}
-        </div>
-
-        {status.message && (
-          <div className={`status-msg ${status.error ? 'error' : 'success'}`}>
-            {status.message}
-          </div>
-        )}
-
-        <button type="submit" disabled={loading} className="btn-submit">
-          {loading ? "Processing..." : "Complete Enrollment"}
-        </button>
+        <div className="form-group"><label>Employee Code</label><input type="text" name="employee_code" value={formData.employee_code} onChange={handleInputChange} required /></div>
+        <div className="form-group"><label>Full Name</label><input type="text" name="full_name" value={formData.full_name} onChange={handleInputChange} required /></div>
+        <div className="form-group"><label>Department</label><input type="text" name="department" value={formData.department} onChange={handleInputChange} required /></div>
+        <div className="form-group"><label>Email Address</label><input type="email" name="email" value={formData.email} onChange={handleInputChange} required /></div>
+        <div className="camera-section"><label>Live Camera Stream</label><div className="webcam-frame"><Webcam ref={webcamRef} audio={false} mirrored screenshotFormat="image/jpeg" screenshotQuality={0.95} videoConstraints={cameraConstraints} className="webcam-view" onUserMediaError={(error) => setStatus({ message: `Camera access denied or unavailable: ${error.message || 'permission was denied'}`, error: true })} /></div><p className="camera-hint">Keep one face centered in the guide, then capture 3–5 angles.</p><button type="button" onClick={capturePhoto} className="btn-capture">📸 Capture Photo ({capturedPhotos.length}/5)</button></div>
+        <div className="preview-container">{capturedPhotos.map((photo, index) => <div key={index} className="thumb-wrapper"><img src={photo} alt={`Capture ${index + 1}`} className="thumb" /><button type="button" onClick={() => removePhoto(index)} className="btn-remove">×</button></div>)}</div>
+        {status.message && <div className={`status-msg ${status.error ? 'error' : 'success'}`}>{status.message}</div>}
+        <button type="submit" disabled={loading} className="btn-submit">{loading ? "Processing..." : "Complete Enrollment"}</button>
       </form>
     </div>
   );

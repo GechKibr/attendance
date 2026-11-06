@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime, time, timedelta, timezone
 
+import numpy as np
 from fastapi import HTTPException, UploadFile, status
 from sqlalchemy.orm import Session
 
