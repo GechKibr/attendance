@@ -18,7 +18,7 @@ if config.config_file_name is not None:
 # for 'autogenerate' support
 from app.core.config import settings
 from app.core.database import Base
-from app.schema import schema  # noqa: F401
+from app import schemas
 
 config.set_main_option("sqlalchemy.url", settings.database_url)
 target_metadata = Base.metadata

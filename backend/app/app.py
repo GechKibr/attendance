@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.routers.routers import app_router
+from app.routers import app_router
 from app.core.config import settings
 app = FastAPI(title = settings.title)
 app.add_middleware(

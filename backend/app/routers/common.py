@@ -7,7 +7,7 @@ from fastapi import HTTPException, UploadFile, status
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
-from app.schema.schema import (
+from app.schemas import (
     Employee as EmployeeRecord,
     FaceTemplate,
     ScanLog,

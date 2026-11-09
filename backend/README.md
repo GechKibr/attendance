@@ -49,3 +49,14 @@ Apply database migrations with Alembic before production use:
 ```bash
 uv run alembic upgrade head
 ```
+
+Create the first HR administrator after migrating:
+
+```bash
+uv run python scripts/create_admin.py admin
+```
+
+Phase 2 adds bearer-token login, role-protected employee and attendance
+endpoints, configurable shifts and assignments, holidays, and correction
+requests. Managers are limited to their department; HR administrators manage
+shifts, holidays, employees, and correction decisions.
