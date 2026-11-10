@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.database import get_db
-from app.core.security import get_current_user
+from app.core.security import require_permission
 
 from app.models.attendance import (
     AttendanceDayResponse,
@@ -99,7 +99,7 @@ def verify_scan_owner(
 )
 def get_my_attendance(
     month: str,
-    user: User = Depends(get_current_user),
+    user: User = Depends(require_permission("attendance", "read")),
     db: Session = Depends(get_db),
 ):
     employee_id = require_employee_link(user)
@@ -151,7 +151,7 @@ def get_my_attendance(
 @router.post("/check-in")
 async def check_in(
     photo: UploadFile = File(...),
-    user: User = Depends(get_current_user),
+    user: User = Depends(require_permission("attendance", "create")),
     db: Session = Depends(get_db),
 ):
     # An account without an employee link must not scan.
@@ -236,7 +236,7 @@ async def check_in(
 @router.post("/check-out")
 async def check_out(
     photo: UploadFile = File(...),
-    user: User = Depends(get_current_user),
+    user: User = Depends(require_permission("attendance", "create")),
     db: Session = Depends(get_db),
 ):
     employee_id = require_employee_link(user)
@@ -339,7 +339,7 @@ async def check_out(
 )
 def get_daily_attendance(
     day: date,
-    user: User = Depends(get_current_user),
+    user: User = Depends(require_permission("attendance", "read")),
     db: Session = Depends(get_db),
 ) -> AttendanceDayResponse:
 

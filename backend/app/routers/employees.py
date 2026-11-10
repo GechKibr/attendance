@@ -12,7 +12,7 @@ from fastapi import (
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from app.core.database import get_db
-from app.core.security import require_roles
+from app.core.security import require_permission
 from app.models.employee import (
     EmployeeCreate,
     EmployeeResponse,
@@ -130,7 +130,7 @@ async def enroll_employee(
     ],
     photos: Annotated[list[UploadFile], File(...)],
     db: Session = Depends(get_db),
-    _: User = Depends(require_roles("hr_admin")),
+    _: User = Depends(require_permission("employees", "create")),
 ) -> dict[str, int | str]:
 
     duplicate = (
@@ -200,7 +200,7 @@ def list_employees(
     skip: Annotated[int, Query(ge=0)] = 0,
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
     user: User = Depends(
-        require_roles("hr_admin", "manager")
+        require_permission("employees", "read")
     ),
     db: Session = Depends(get_db),
 ) -> list[EmployeeRecord]:
@@ -241,7 +241,7 @@ def list_employees(
 def get_employee(
     employee_id: int,
     user: User = Depends(
-        require_roles("hr_admin", "manager")
+        require_permission("employees", "read")
     ),
     db: Session = Depends(get_db),
 ) -> EmployeeRecord:
@@ -269,7 +269,7 @@ def get_employee(
 def update_employee(
     employee_id: int,
     employee: EmployeeUpdate,
-    _: User = Depends(require_roles("hr_admin")),
+    _: User = Depends(require_permission("employees", "update")),
     db: Session = Depends(get_db),
 ) -> EmployeeRecord:
 
@@ -338,7 +338,7 @@ def update_employee(
 )
 def deactivate_employee(
     employee_id: int,
-    _: User = Depends(require_roles("hr_admin")),
+    _: User = Depends(require_permission("employees", "delete")),
     db: Session = Depends(get_db),
 ) -> dict[str, str]:
 
@@ -390,7 +390,7 @@ def deactivate_employee(
 async def reenroll_employee(
     employee_id: int,
     photos: Annotated[list[UploadFile], File(...)],
-    _: User = Depends(require_roles("hr_admin")),
+    _: User = Depends(require_permission("employees", "update")),
     db: Session = Depends(get_db),
 ) -> dict[str, int | str]:
 

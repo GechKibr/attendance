@@ -10,7 +10,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.security import require_roles
+from app.core.security import require_permission
 from app.models.shift import ShiftAssignmentCreate, ShiftCreate, ShiftResponse
 from app.schemas import EmployeeShift, Shift,Employee,User
 
@@ -167,7 +167,7 @@ def assignment_to_dict(
 )
 def list_shifts(
     _: User = Depends(
-        require_roles("hr_admin", "manager")
+        require_permission("shifts", "manage")
     ),
     db: Session = Depends(get_db),
 ) -> list[Shift]:
@@ -188,7 +188,7 @@ def list_shifts(
 )
 def create_shift(
     payload: ShiftCreate,
-    _: User = Depends(require_roles("hr_admin")),
+    _: User = Depends(require_permission("shifts", "manage")),
     db: Session = Depends(get_db),
 ) -> Shift:
 
@@ -220,7 +220,7 @@ def create_shift(
 def update_shift(
     shift_id: int,
     payload: ShiftCreate,
-    _: User = Depends(require_roles("hr_admin")),
+    _: User = Depends(require_permission("shifts", "manage")),
     db: Session = Depends(get_db),
 ) -> Shift:
 
@@ -255,7 +255,7 @@ def update_shift(
 )
 def delete_shift(
     shift_id: int,
-    _: User = Depends(require_roles("hr_admin")),
+    _: User = Depends(require_permission("shifts", "manage")),
     db: Session = Depends(get_db),
 ) -> dict[str, str]:
 
@@ -296,7 +296,7 @@ def delete_shift(
 def assign_shift(
     employee_id: int,
     payload: ShiftAssignmentCreate,
-    _: User = Depends(require_roles("hr_admin")),
+    _: User = Depends(require_permission("shifts", "manage")),
     db: Session = Depends(get_db),
 ) -> dict[str, str | int | date | None]:
 
@@ -363,7 +363,7 @@ def assign_shift(
 def list_employee_shifts(
     employee_id: int,
     user: User = Depends(
-        require_roles("hr_admin", "manager")
+        require_permission("shifts", "manage")
     ),
     db: Session = Depends(get_db),
 ) -> list[dict[str, Any]]:

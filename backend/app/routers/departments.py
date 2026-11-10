@@ -5,7 +5,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.security import require_roles
+from app.core.security import require_permission
 from app.models.department import (
     DepartmentCreate,
     DepartmentResponse,
@@ -31,7 +31,7 @@ def department_or_404(department_id: int, db: Session) -> Department:
 
 @router.get("/departments", response_model=list[DepartmentResponse])
 def list_departments(
-    _: User = Depends(require_roles("hr_admin", "admin")),
+    _: User = Depends(require_permission("departments", "manage")),
     db: Session = Depends(get_db),
 ) -> list[Department]:
     return db.query(Department).order_by(Department.name).all()
@@ -40,7 +40,7 @@ def list_departments(
 @router.get("/departments/{department_id}", response_model=DepartmentResponse)
 def get_department(
     department_id: int,
-    _: User = Depends(require_roles("hr_admin", "admin")),
+    _: User = Depends(require_permission("departments", "manage")),
     db: Session = Depends(get_db),
 ) -> Department:
     return department_or_404(department_id, db)
@@ -53,7 +53,7 @@ def get_department(
 )
 def create_department(
     payload: DepartmentCreate,
-    _: User = Depends(require_roles("hr_admin","admin")),
+    _: User = Depends(require_permission("departments", "manage")),
     db: Session = Depends(get_db),
 ) -> Department:
     department = Department(**payload.model_dump())
@@ -74,7 +74,7 @@ def create_department(
 def update_department(
     department_id: int,
     payload: DepartmentUpdate,
-    _: User = Depends(require_roles("hr_admin","admin")),
+    _: User = Depends(require_permission("departments", "manage")),
     db: Session = Depends(get_db),
 ) -> Department:
     department = department_or_404(department_id, db)
@@ -106,7 +106,7 @@ def update_department(
 )
 def delete_department(
     department_id: int,
-    _: User = Depends(require_roles("hr_admin","admin")),
+    _: User = Depends(require_permission("departments", "manage")),
     db: Session = Depends(get_db),
 ) -> None:
     department = department_or_404(department_id, db)

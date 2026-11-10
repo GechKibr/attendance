@@ -8,11 +8,11 @@ from app.core.database import get_db
 from app.models.holiday import HolidayCreate, HolidayResponse
 from app.schemas.organization import Holiday
 from app.schemas.user import User
-from app.core.security import require_roles
+from app.core.security import require_permission
 
 router = APIRouter(tags=["Holidays"])
-hr_only = Depends(require_roles("hr_admin"))
-reviewer = Depends(require_roles("manager", "hr_admin"))
+hr_only = Depends(require_permission("holidays", "manage"))
+reviewer = Depends(require_permission("holidays", "manage"))
 
 
 

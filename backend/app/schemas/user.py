@@ -104,5 +104,12 @@ class User(Base):
             for role in self.roles
         )
 
+    def has_permission(self, resource: str, action: str) -> bool:
+        return any(
+            permission.resource == resource and permission.action == action
+            for role in self.roles
+            for permission in role.permissions
+        )
+
     def __repr__(self):
         return f"<User(id={self.id}, username={self.username})>"

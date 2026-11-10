@@ -5,7 +5,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.security import require_roles
+from app.core.security import require_permission
 from app.models import (
     PermissionCreate,
     PermissionResponse,
@@ -21,7 +21,7 @@ from app.schemas import Permission, Role, User
 router = APIRouter(
     prefix="/admin/access-control",
     tags=["access control"],
-    dependencies=[Depends(require_roles("admin"))],
+    dependencies=[Depends(require_permission("roles", "manage"))],
 )
 
 

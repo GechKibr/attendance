@@ -22,6 +22,11 @@ PERMISSIONS = [
 
     ("departments", "manage", "Manage departments"),
     ("positions", "manage", "Manage positions"),
+    ("shifts", "manage", "Manage shifts"),
+    ("holidays", "manage", "Manage holidays"),
+    ("corrections", "create", "Request attendance corrections"),
+    ("corrections", "read", "View attendance corrections"),
+    ("corrections", "update", "Review attendance corrections"),
 
     ("users", "manage", "Manage user accounts"),
 
@@ -88,6 +93,13 @@ def seed_rbac():
             ("employees", "create"),
             ("employees", "read"),
             ("employees", "update"),
+            ("departments", "manage"),
+            ("positions", "manage"),
+            ("shifts", "manage"),
+            ("holidays", "manage"),
+            ("corrections", "create"),
+            ("corrections", "read"),
+            ("corrections", "update"),
             ("attendance", "read"),
             ("attendance", "update"),
             ("reports", "read"),
@@ -101,6 +113,8 @@ def seed_rbac():
         # Employee permissions
         employee_permissions = [
             ("attendance", "read"),
+            ("attendance", "create"),
+            ("corrections", "create"),
         ]
 
         roles["employee"].permissions = [

@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session, joinedload
 from app.core.database import get_db
 from app.core.security import (
     get_current_user,
-    require_roles,
+    require_permission,
     has_role,
 )
 
@@ -64,7 +64,7 @@ CorrectionStatus = Literal[
 )
 def request_correction(
     payload: CorrectionCreate,
-    user: User = Depends(get_current_user),
+    user: User = Depends(require_permission("corrections", "create")),
     db: Session = Depends(get_db),
 ) -> AttendanceCorrection:
 
@@ -160,7 +160,7 @@ def list_corrections(
     skip: Annotated[int, Query(ge=0)] = 0,
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
     user: User = Depends(
-        require_roles("manager", "hr_admin")
+        require_permission("corrections", "read")
     ),
     db: Session = Depends(get_db),
 ) -> list[AttendanceCorrection]:
@@ -213,7 +213,7 @@ def decide_correction(
     correction_id: int,
     payload: CorrectionDecision,
     user: User = Depends(
-        require_roles("manager", "hr_admin")
+        require_permission("corrections", "update")
     ),
     db: Session = Depends(get_db),
 ) -> AttendanceCorrection:

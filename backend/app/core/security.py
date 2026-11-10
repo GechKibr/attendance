@@ -101,3 +101,19 @@ def require_roles(*roles: str):
         return user
 
     return dependency
+
+
+def require_permission(resource: str, action: str):
+    """Authorize a request from the user's current role permissions."""
+
+    def dependency(user: User = Depends(get_current_user)) -> User:
+        if not user.is_superuser and not user.has_permission(resource, action):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=(
+                    f"Permission required: {resource}:{action}."
+                ),
+            )
+        return user
+
+    return dependency
