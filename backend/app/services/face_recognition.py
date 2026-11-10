@@ -28,30 +28,48 @@ MIN_ENROLLMENT_PHOTOS = 3
 class FaceRecognitionService:
     def __init__(self) -> None:
         self._lock = RLock()
+        self.detector = None
+        self.recognizer = None
 
-        if not DETECTOR_PATH.is_file():
-            raise FileNotFoundError(
-                f"YuNet model not found: {DETECTOR_PATH}"
+    def initialize(self) -> None:
+        """Load the face detection and recognition models."""
+
+        with self._lock:
+            if self.is_ready():
+                return
+
+            if not DETECTOR_PATH.is_file():
+                raise FileNotFoundError(
+                    f"YuNet model not found: {DETECTOR_PATH}"
+                )
+
+            if not RECOGNIZER_PATH.is_file():
+                raise FileNotFoundError(
+                    f"SFace model not found: {RECOGNIZER_PATH}"
+                )
+
+            detector = cv2.FaceDetectorYN.create(
+                model=str(DETECTOR_PATH),
+                config="",
+                input_size=(320, 320),
+                score_threshold=0.6,
+                nms_threshold=0.3,
+                top_k=5000,
+            )
+            recognizer = cv2.FaceRecognizerSF.create(
+                model=str(RECOGNIZER_PATH),
+                config="",
             )
 
-        if not RECOGNIZER_PATH.is_file():
-            raise FileNotFoundError(
-                f"SFace model not found: {RECOGNIZER_PATH}"
-            )
+            self.detector = detector
+            self.recognizer = recognizer
 
-        self.detector = cv2.FaceDetectorYN.create(
-            model=str(DETECTOR_PATH),
-            config="",
-            input_size=(320, 320),
-            score_threshold=0.6,
-            nms_threshold=0.3,
-            top_k=5000,
-        )
+    def close(self) -> None:
+        """Release model references and associated native resources."""
 
-        self.recognizer = cv2.FaceRecognizerSF.create(
-            model=str(RECOGNIZER_PATH),
-            config="",
-        )
+        with self._lock:
+            self.detector = None
+            self.recognizer = None
 
     def is_ready(self) -> bool:
         return self.detector is not None and self.recognizer is not None
@@ -87,6 +105,9 @@ class FaceRecognitionService:
         Returns:
             (embedding, detected_face, status)
         """
+
+        if not self.is_ready():
+            return None, None, "model_not_ready"
 
         if image_bytes is None or image_bytes.size == 0:
             return None, None, "invalid_image"
@@ -217,6 +238,9 @@ class FaceRecognitionService:
     ) -> tuple[int | None, float, str]:
         """Compare a query embedding against stored employee templates."""
 
+        if not self.is_ready():
+            return None, 0.0, "model_not_ready"
+
         query_embedding = self._normalize_embedding(embedding)
 
         if query_embedding is None:
@@ -294,5 +318,5 @@ class FaceRecognitionService:
         )
 
 
-# Initialize once and reuse the service.
+# Initialize once at application startup and reuse the service.
 face_service = FaceRecognitionService()

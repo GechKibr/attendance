@@ -16,7 +16,7 @@ from app.models.auth import LoginResponse, UserResponse
 from app.schemas.user import User
 
 
-router = APIRouter(prefix="/api/auth", tags=["auth"])
+router = APIRouter(prefix="/auth", tags=["Authentication"])
 
 
 @router.post("/login", response_model=LoginResponse)
@@ -75,7 +75,7 @@ def logout(
         revoke_session(token, db)
         db.commit()
 
-        return {"message": "Session ended."}
+        return {"message": "Session is ended."}
 
     except SQLAlchemyError:
         db.rollback()

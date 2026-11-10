@@ -7,6 +7,12 @@ class PermissionCreate(BaseModel):
     description: str | None = Field(default=None, max_length=500)
 
 
+class PermissionUpdate(BaseModel):
+    resource: str | None = Field(default=None, min_length=1, max_length=100)
+    action: str | None = Field(default=None, min_length=1, max_length=50)
+    description: str | None = Field(default=None, max_length=500)
+
+
 class PermissionResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

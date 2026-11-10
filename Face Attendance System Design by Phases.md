@@ -267,3 +267,78 @@ Decide these rules before Phase 2, because they change how records are computed.
 - Enforce roles on every endpoint: employees see only their own data, managers only their department.
 - Hash passwords and PINs; never log embeddings or tokens.
 - Keep the server and database in a private network, with daily backups.
+
+
+#    Project Folder Structure
+
+
+attendance/
+│
+├── backend/                   # FastAPI Server
+│   ├── app/
+│   │   ├── api/               # API Routers (Endpoints grouped by phase)
+│   │   │   ├──v1/
+│   │   │   │   ├── auth.py        # Phase 2: Login/Logout/Me
+│   │   │   │   ├── employees.py   # Phase 1 & 2: Employee CRUD & Enrollment
+│   │   │   │   ├── attendance.py  # Phase 1, 2, 5: Check-in, check-out, fallback
+│   │   │   │   ├── shifts.py      # Phase 2: Shift management & assignments
+│   │   │   │   ├── holidays.py    # Phase 2: Holiday calendar
+│   │   │   │   ├── corrections.py # Phase 2: Attendance correction requests
+│   │   │   │   ├── leave.py       # Phase 3: Leave types, requests, balances
+│   │   │   │   ├── reports.py     # Phase 4: Monthly summaries, Excel export
+│   │   │   │   ├── devices.py     # Phase 5: Kiosks management
+│   │   │   │   └── audit.py       # Phase 5: Audit logs
+│   │   │   └── deps.py        # Dependencies (Authentication, Roles, DB session)
+│   │   │
+│   │   ├── core/              # Config, Security, and Database setup
+│   │   │   ├── config.py      # Environment variables & settings
+│   │   │   ├── database.py    # SQLAlchemy session setup
+│   │   │   └── security.py    # Password hashing, JWT tokens
+│   │   │
+│   │   ├── schemas/            # SQLAlchemy Database Models (Tables)
+│   │   │   ├── employee.py    # employees, face_templates
+│   │   │   ├── attendance.py  # attendance_records, scan_logs, daily_summary
+│   │   │   ├── organization.py# users, departments, shifts, employee_shifts, holidays
+│   │   │   ├── workflow.py    # attendance_corrections, leave_*, notifications
+│   │   │   └── system.py      # devices, audit_log
+│   │   │
+│   │   ├── models/           # Pydantic schemas for request/response validation
+│   │   │   ├── employee.py
+│   │   │   ├── attendance.py
+│   │   │   ├── leave.py
+│   │   │   └── reports.py
+│   │   │
+│   │   ├── services/          # Core Business Logic & Machine Learning
+│   │   │   ├── face_recognition.py # OpenCV YuNet + SFace alignment & cosine matching
+│   │   │   ├── attendance_rules.py # Validation logic (grace periods, 1-min gaps, etc.)
+│   │   │   └── reports_generator.py# Excel report compilation (Phase 4)
+│   │   │
+│   │   ├── ml_models/         # Pre-trained model weights (OpenCV)
+│   │   │   ├── face_detection_yunet...onnx
+│   │   │   └── face_recognition_sface...onnx
+│   │   │
+│   │   ├── alembic/           # Database migrations (Phase 5 transition)
+│   │   │   └── versions/
+│   │   │
+│   │   └── main.py            # FastAPI app initialization
+│   │
+│   ├── tests/                 # Backend automated tests
+│   ├── requirements.txt       # Python dependencies (fastapi, opencv-python, etc.)
+│   └── Dockerfile             # Container setup for production deployment
+│
+├── frontend/                  # Browser Front-End (HTML/JS or SPA framework)
+│   ├── public/                # Static assets
+│   ├── src/
+│   │   ├── components/        # Reusable UI parts (Camera capture, Navbar)
+│   │   ├── pages/             
+│   │   │   ├── ScanKiosk.jsx  # Employee camera scan page (Check-in/Out)
+│   │   │   ├── EmployeeDashboard.jsx # Self-service (Records, leave, corrections)
+│   │   │   ├── ManagerPortal.jsx     # Approvals queue
+│   │   │   └── AdminPortal.jsx       # Enrollment, shifts, reports, Excel download
+│   │   ├── services/          # API client (Axios fetch wrappers)
+│   │   └── App.jsx
+│   └── package.json
+│
+├── backups/                   # Automated database backups storage (Phase 5)
+├── Caddyfile / Nginx          # Reverse proxy configuration for HTTPS (Phase 5)
+└── README.md

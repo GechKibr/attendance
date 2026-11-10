@@ -1,6 +1,4 @@
-
 from datetime import date, time
-
 from sqlalchemy import (
     CheckConstraint,
     Date,
@@ -11,9 +9,7 @@ from sqlalchemy import (
     UniqueConstraint,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-
 from app.core.database import Base
-
 
 class Shift(Base):
     __tablename__ = "shifts"

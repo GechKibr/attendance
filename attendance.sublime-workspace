@@ -28,16 +28,40 @@
 		"selected_items":
 		[
 			[
+				"termis",
+				"Terminus: List Shells"
+			],
+			[
+				"lsp",
+				"Live Server Plus: Start Server"
+			],
+			[
+				"pack",
+				"Package Control: Install Package"
+			],
+			[
+				"PACKAGE CONTROL:I",
+				"Package Control: Install Package"
+			],
+			[
+				"LSP",
+				"Preferences: LSP Settings"
+			],
+			[
+				"de",
+				"Debugger: Open"
+			],
+			[
+				"termina",
+				"Debugger: Open Terminal"
+			],
+			[
 				"pa",
 				"Package Control: Install Package"
 			],
 			[
 				"Package Control: ",
 				"Package Control: Install Package"
-			],
-			[
-				"de",
-				"Debugger: Start"
 			],
 			[
 				"",
@@ -72,10 +96,23 @@
 	},
 	"expanded_folders":
 	[
-		"/home/ubuntu/attendance"
+		"/home/ubuntu/attendance/backend",
+		"/home/ubuntu/attendance/backend/app",
+		"/home/ubuntu/attendance/backend/app/core",
+		"/home/ubuntu/attendance/backend/app/models",
+		"/home/ubuntu/attendance/backend/app/routers",
+		"/home/ubuntu/attendance/backend/app/schemas",
+		"/home/ubuntu/attendance/backend/app/services",
+		"/home/ubuntu/attendance/frontend"
 	],
 	"file_history":
 	[
+		"/home/ubuntu/attendance/backend/app/core/security.py",
+		"/home/ubuntu/attendance/backend/app/routers/attendance.py",
+		"/home/ubuntu/attendance/frontend/src/pages/LoginPage.jsx",
+		"/home/ubuntu/attendance/backend/app/routers/auth.py",
+		"/home/ubuntu/attendance/backend/app/schemas.py",
+		"/home/ubuntu/attendance/backend/.sublime/backend.sublime-project",
 		"/home/ubuntu/attendance/.sublime/attendance.sublime-project",
 		"/home/ubuntu/attendance/backend/.sublime-project",
 		"/home/ubuntu/attendance/frontend/src/pages/EmployeeModal.jsx",
@@ -136,12 +173,6 @@
 		"whole_word": false,
 		"wrap": true
 	},
-	"folders":
-	[
-		{
-			"path": "/home/ubuntu/attendance"
-		}
-	],
 	"groups":
 	[
 		{
@@ -181,21 +212,14 @@
 		]
 	},
 	"menu_visible": true,
-	"output.Debugger":
-	{
-		"height": 298.0,
-		"history":
-		[
-		]
-	},
-	"output.Debugger Callstack":
-	{
-		"height": 111.0,
-		"history":
-		[
-		]
-	},
 	"output.LSP Log Panel":
+	{
+		"height": 0.0,
+		"history":
+		[
+		]
+	},
+	"output.SublimeLinter":
 	{
 		"height": 0.0,
 		"history":
@@ -217,7 +241,7 @@
 		]
 	},
 	"pinned_build_system": "",
-	"project": "",
+	"project": "attendance.sublime-project",
 	"replace":
 	{
 		"height": 48.0

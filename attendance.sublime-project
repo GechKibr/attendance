@@ -1,0 +1,44 @@
+{
+    "folders": [
+        {
+            "path": "backend",
+            "folder_exclude_patterns": [
+                ".venv",
+                "__pycache__",
+                ".pytest_cache",
+                ".mypy_cache",
+                "alembic/versions"
+            ],
+            "file_exclude_patterns": [
+                "*.pyc"
+            ]
+        },
+        {
+            "path": "frontend",
+            "folder_exclude_patterns": [
+                "node_modules",
+                "dist"
+            ]
+        }
+    ],
+    "settings": {
+        "tab_size": 4,
+        "translate_tabs_to_spaces": true,
+        "trim_trailing_white_space_on_save": true,
+        "ensure_newline_at_eof_on_save": true,
+        "word_wrap": false
+    },
+    "build_systems": [
+        {
+            "name": "FastAPI",
+            "shell_cmd": "backend/.venv/bin/python -m uvicorn app.app:app --reload",
+            "working_dir": "$project_path/backend",
+            "file_regex": "^(.*):(\\d+):(\\d+):? (.*)$"
+        },
+        {
+            "name": "Frontend",
+            "shell_cmd": "npm run dev",
+            "working_dir": "$project_path/frontend"
+        }
+    ]
+}

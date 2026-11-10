@@ -32,6 +32,7 @@ from app.models.role import (
     RoleResponse,
     RoleDetailResponse,
     PermissionCreate,
+    PermissionUpdate,
     PermissionResponse,
 )
 

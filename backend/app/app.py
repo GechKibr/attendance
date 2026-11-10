@@ -1,8 +1,29 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
+
+from app.core.database import engine
 from app.routers import app_router
 from app.core.config import settings
-app = FastAPI(title = settings.title)
+from app.services.face_recognition import face_service
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    try:
+        with engine.connect() as connection:
+            connection.execute(text("SELECT 1"))
+
+        face_service.initialize()
+        yield
+    finally:
+        face_service.close()
+        engine.dispose()
+
+
+app = FastAPI(title=settings.title, lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[

@@ -116,12 +116,6 @@ class Employee(Base):
         uselist=False,
     )
 
-    # Employee -> Departments managed by this employee
-    managed_departments: Mapped[list["Department"]] = relationship(
-        foreign_keys="Department.manager_id",
-        viewonly=True,
-    )
-
     shift_assignments: Mapped[list["EmployeeShift"]] = relationship(
     back_populates="employee",
     cascade="all, delete-orphan",

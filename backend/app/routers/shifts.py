@@ -15,7 +15,7 @@ from app.models.shift import ShiftAssignmentCreate, ShiftCreate, ShiftResponse
 from app.schemas import EmployeeShift, Shift,Employee,User
 
 
-router = APIRouter(prefix="/api", tags=["shifts"])
+router = APIRouter(tags=["shifts"])
 
 
 

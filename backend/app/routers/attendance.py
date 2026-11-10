@@ -37,7 +37,7 @@ from app.services.attendance_rules import (
 from .common import recognize_scan, server_now
 
 
-router = APIRouter(tags=["attendance"])
+router = APIRouter(prefix='/attendance', tags=["Attendance"])
 
 
 # ---------------------------------------------------------
@@ -94,7 +94,7 @@ def verify_scan_owner(
 # ---------------------------------------------------------
 
 @router.get(
-    "/api/attendance/me",
+    "/me",
     response_model=list[AttendanceResponse],
 )
 def get_my_attendance(
@@ -148,7 +148,7 @@ def get_my_attendance(
 # Check-in
 # ---------------------------------------------------------
 
-@router.post("/api/attendance/check-in")
+@router.post("/check-in")
 async def check_in(
     photo: UploadFile = File(...),
     user: User = Depends(get_current_user),
@@ -233,7 +233,7 @@ async def check_in(
 # Check-out
 # ---------------------------------------------------------
 
-@router.post("/api/attendance/check-out")
+@router.post("/check-out")
 async def check_out(
     photo: UploadFile = File(...),
     user: User = Depends(get_current_user),
@@ -334,7 +334,7 @@ async def check_out(
 # ---------------------------------------------------------
 
 @router.get(
-    "/api/attendance",
+    "/attendance",
     response_model=AttendanceDayResponse,
 )
 def get_daily_attendance(

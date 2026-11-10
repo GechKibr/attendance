@@ -30,24 +30,10 @@ class Department(Base):
         nullable=True,
     )
 
-    manager_id: Mapped[int | None] = mapped_column(
-        ForeignKey(
-            "employees.id",
-            ondelete="SET NULL",
-        ),
-        nullable=True,
-    )
-
     # Department -> Employees (one-to-many)
     employees: Mapped[list["Employee"]] = relationship(
         back_populates="department",
         foreign_keys="Employee.department_id",
-    )
-
-    # Department -> Manager (many-to-one)
-    manager: Mapped["Employee | None"] = relationship(
-        foreign_keys=[manager_id],
-        post_update=True,
     )
 
     __table_args__ = (

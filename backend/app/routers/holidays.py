@@ -17,12 +17,12 @@ reviewer = Depends(require_roles("manager", "hr_admin"))
 
 
 
-@router.get("/api/holidays", response_model=list[HolidayResponse])
+@router.get("/holidays", response_model=list[HolidayResponse])
 def list_holidays(_: User = hr_only, db: Session = Depends(get_db)) -> list[Holiday]:
     return db.query(Holiday).order_by(Holiday.holiday_date).all()
 
 
-@router.post("/api/holidays", response_model=HolidayResponse, status_code=status.HTTP_201_CREATED)
+@router.post("/holidays", response_model=HolidayResponse, status_code=status.HTTP_201_CREATED)
 def create_holiday(
     payload: HolidayCreate, _: User = hr_only, db: Session = Depends(get_db)
 ) -> Holiday:
@@ -37,7 +37,7 @@ def create_holiday(
     return holiday
 
 
-@router.delete("/api/holidays/{holiday_id}")
+@router.delete("/holidays/{holiday_id}")
 def delete_holiday(
     holiday_id: int, _: User = hr_only, db: Session = Depends(get_db)
 ) -> dict[str, str]:
