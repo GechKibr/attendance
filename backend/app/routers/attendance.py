@@ -56,17 +56,17 @@ def require_employee_link(user: User) -> int:
     return user.employee_id
 
 
-def require_attendance_admin(user: User) -> None:
-    """Allow only administrative attendance roles."""
+# def require_attendance_admin(user: User) -> None:
+#     """Allow only administrative attendance roles."""
 
-    if not (
-        user.has_role("admin")
-        or user.has_role("hr_admin")
-    ):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="You do not have permission to access this resource.",
-        )
+#     if not (
+#         user.has_role("admin")
+#         or user.has_role("hr_admin")
+#     ):
+#         raise HTTPException(
+#             status_code=status.HTTP_403_FORBIDDEN,
+#             detail="You do not have permission to access this resource.",
+#         )
 
 
 def verify_scan_owner(

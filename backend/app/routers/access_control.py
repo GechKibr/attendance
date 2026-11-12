@@ -20,7 +20,7 @@ from app.schemas import Permission, Role, User
 
 router = APIRouter(
     prefix="/admin/access-control",
-    tags=["access control"],
+    tags=["Access control"],
     dependencies=[Depends(require_permission("roles", "manage"))],
 )
 

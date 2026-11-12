@@ -21,8 +21,8 @@ export default function Phase2Page({ user, employees, onNotify, onError }) {
   const load = async () => {
     try {
       const requests = []
-      if (isHr) requests.push(api.get('/api/shifts'), api.get('/api/holidays'))
-      if (canReview) requests.push(api.get('/api/corrections', { params: filter ? { status: filter } : {} }))
+      if (isHr) requests.push(api.get('/shifts'), api.get('/holidays'))
+      if (canReview) requests.push(api.get('/corrections', { params: filter ? { status: filter } : {} }))
       const responses = await Promise.all(requests)
       let index = 0
       if (isHr) { setShifts(responses[index++].data); setHolidays(responses[index++].data) }
@@ -40,7 +40,7 @@ export default function Phase2Page({ user, employees, onNotify, onError }) {
     event.preventDefault()
     setBusy(true)
     try {
-      await api.post('/api/shifts', { ...shift, grace_minutes: Number(shift.grace_minutes) })
+      await api.post('/shifts', { ...shift, grace_minutes: Number(shift.grace_minutes) })
       setShift(emptyShift); onNotify('Shift created.'); await load()
     } catch (error) { onError(error) } finally { setBusy(false) }
   }
@@ -49,7 +49,7 @@ export default function Phase2Page({ user, employees, onNotify, onError }) {
     event.preventDefault()
     setBusy(true)
     try {
-      await api.post('/api/holidays', holiday)
+      await api.post('/holidays', holiday)
       setHoliday({ holiday_date: '', name: '' }); onNotify('Holiday added.'); await load()
     } catch (error) { onError(error) } finally { setBusy(false) }
   }
@@ -58,7 +58,7 @@ export default function Phase2Page({ user, employees, onNotify, onError }) {
     event.preventDefault()
     setBusy(true)
     try {
-      await api.put(`/api/employees/${assignment.employee_id}/shift`, {
+      await api.put(`/employees/${assignment.employee_id}/shift`, {
         shift_id: Number(assignment.shift_id),
         from_date: assignment.from_date,
         to_date: assignment.to_date || null,
@@ -69,11 +69,11 @@ export default function Phase2Page({ user, employees, onNotify, onError }) {
   }
 
   const removeHoliday = async (item) => {
-    try { await api.delete(`/api/holidays/${item.id}`); onNotify('Holiday removed.'); await load() } catch (error) { onError(error) }
+    try { await api.delete(`/holidays/${item.id}`); onNotify('Holiday removed.'); await load() } catch (error) { onError(error) }
   }
 
   const decide = async (item, status) => {
-    try { await api.patch(`/api/corrections/${item.id}`, { status }); onNotify(`Correction ${status}.`); await load() } catch (error) { onError(error) }
+    try { await api.patch(`/corrections/${item.id}`, { status }); onNotify(`Correction ${status}.`); await load() } catch (error) { onError(error) }
   }
 
   return <section className="page">

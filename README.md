@@ -39,7 +39,7 @@ Create a .env file in backend/.env:
 
 Code snippet
 DATABASE_URL=postgresql+psycopg://postgres:your_password@localhost:5432/face_attendance
-BACKEND_CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
+CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
 4. Install Dependencies & Run
 Install project dependencies using uv and start the FastAPI development server:
 

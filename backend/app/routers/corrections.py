@@ -41,7 +41,7 @@ from app.services.corrections import (
 
 
 router = APIRouter(
-    prefix="/api/corrections",
+    prefix="/corrections",
     tags=["Attendance Corrections"],
 )
 

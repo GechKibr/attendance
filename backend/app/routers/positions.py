@@ -27,7 +27,7 @@ def position_or_404(position_id: int, db: Session) -> Position:
 
 @router.get("/positions", response_model=list[PositionResponse])
 def list_positions(
-    _: User = Depends(require_permission("positions", "manage")),
+    _: User = Depends(require_permission("positions", "list")),
     db: Session = Depends(get_db),
 ) -> list[Position]:
     return db.query(Position).order_by(Position.title).all()
@@ -36,7 +36,7 @@ def list_positions(
 @router.get("/positions/{position_id}", response_model=PositionResponse)
 def get_position(
     position_id: int,
-    _: User = Depends(require_permission("positions", "manage")),
+    _: User = Depends(require_permission("positions", "get")),
     db: Session = Depends(get_db),
 ) -> Position:
     return position_or_404(position_id, db)
@@ -49,7 +49,7 @@ def get_position(
 )
 def create_position(
     payload: PositionCreate,
-    _: User = Depends(require_permission("positions", "manage")),
+    _: User = Depends(require_permission("positions", "create")),
     db: Session = Depends(get_db),
 ) -> Position:
     position = Position(**payload.model_dump())
@@ -70,7 +70,7 @@ def create_position(
 def update_position(
     position_id: int,
     payload: PositionUpdate,
-    _: User = Depends(require_permission("positions", "manage")),
+    _: User = Depends(require_permission("positions", "create")),
     db: Session = Depends(get_db),
 ) -> Position:
     position = position_or_404(position_id, db)
@@ -102,7 +102,7 @@ def update_position(
 )
 def delete_position(
     position_id: int,
-    _: User = Depends(require_permission("positions", "manage")),
+    _: User = Depends(require_permission("positions", "delete")),
     db: Session = Depends(get_db),
 ) -> None:
     position = position_or_404(position_id, db)

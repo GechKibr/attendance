@@ -14,7 +14,7 @@ export default function LoginPage({ onLogin }) {
     setError('')
     try {
       const body = new URLSearchParams({ username, password })
-      const { data } = await api.post('/api/auth/login', body, {
+      const { data } = await api.post('/auth/login', body, {
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       })
       localStorage.setItem('attendance_token', data.access_token)

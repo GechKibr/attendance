@@ -13,7 +13,7 @@ class Base(DeclarativeBase):
 
 engine = create_engine(
     settings.database_url,
-    echo=settings.debug,
+    # echo=settings.debug, # to debug database info 
     pool_pre_ping=True,
     pool_size=10,
     max_overflow=20,

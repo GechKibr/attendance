@@ -34,7 +34,7 @@ from .common import (
 
 
 router = APIRouter(
-    prefix="/api/employees",
+    prefix="/employees",
     tags=["employees"],
 )
 

@@ -12,7 +12,7 @@ export default function MyAttendancePage({ onNotify, onError }) {
   const [busy, setBusy] = useState(false)
 
   const load = async () => {
-    try { const { data } = await api.get('/api/attendance/me', { params: { month } }); setRecords(data) } catch (error) { onError(error) }
+    try { const { data } = await api.get('/attendance/me', { params: { month } }); setRecords(data) } catch (error) { onError(error) }
   }
   // oxlint-disable-next-line react(set-state-in-effect)
   // oxlint-disable-next-line react-hooks/exhaustive-deps
@@ -22,7 +22,7 @@ export default function MyAttendancePage({ onNotify, onError }) {
     event.preventDefault()
     setBusy(true)
     try {
-      await api.post('/api/corrections', { record_id: selected.id, requested_check_in: selected.check_in, requested_check_out: selected.check_out, reason })
+      await api.post('/corrections', { record_id: selected.id, requested_check_in: selected.check_in, requested_check_out: selected.check_out, reason })
       setSelected(null); setReason(''); onNotify('Correction request submitted.')
     } catch (error) { onError(error) } finally { setBusy(false) }
   }

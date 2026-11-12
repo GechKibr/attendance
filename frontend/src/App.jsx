@@ -29,7 +29,7 @@ export default function App() {
   const isStaff = user && userRole !== 'employee'
   const loadEmployees = async () => {
     if (!isStaff) return
-    const { data } = await api.get('/api/employees?include_inactive=true')
+    const { data } = await api.get('/employees?include_inactive=true')
     setEmployees(data)
   }
   const loadAttendance = async (selectedDate = date) => {
@@ -42,7 +42,7 @@ export default function App() {
       setLoading(false)
       return
     }
-    api.get('/api/me')
+    api.get('/me')
       .then(({ data }) => { setUser(data); if (getRole(data) === 'employee') setView('attendance') })
       .catch(() => localStorage.removeItem('attendance_token'))
       .finally(() => setLoading(false))
@@ -69,11 +69,11 @@ export default function App() {
     Object.entries(form).forEach(([key, value]) => data.append(key, value))
     photos.forEach((photo, index) => data.append('photos', photo, `photo_${index + 1}.jpg`))
     if (id) {
-      await api.put(`/api/employees/${id}`, form)
-      if (photos.length) await api.post(`/api/employees/${id}/faces`, data)
+      await api.put(`/employees/${id}`, form)
+      if (photos.length) await api.post(`/employees/${id}/faces`, data)
       notify('Employee details updated.')
     } else {
-      await api.post('/api/employees', data)
+      await api.post('/employees', data)
       notify('Employee enrolled successfully.')
     }
     setModal(null)
@@ -83,7 +83,7 @@ export default function App() {
   const deactivate = async (employee) => {
     if (!window.confirm(`Deactivate ${employee.full_name}?`)) return
     try {
-      await api.delete(`/api/employees/${employee.id}`)
+      await api.delete(`/employees/${employee.id}`)
       notify('Employee deactivated.')
       await loadEmployees()
     } catch (error) {
@@ -92,7 +92,7 @@ export default function App() {
   }
 
   const logout = async () => {
-    try { await api.post('/api/auth/logout') } catch { /* the local session still needs clearing */ }
+    try { await api.post('/auth/logout') } catch { /* the local session still needs clearing */ }
     localStorage.removeItem('attendance_token')
     setUser(null)
     setView('overview')

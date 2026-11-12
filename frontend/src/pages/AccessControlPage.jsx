@@ -15,8 +15,8 @@ export default function AccessControlPage({ onNotify, onError }) {
   const load = async () => {
     try {
       const [{ data: nextRoles }, { data: nextPermissions }] = await Promise.all([
-        api.get('/api/admin/access-control/roles'),
-        api.get('/api/admin/access-control/permissions'),
+        api.get('/admin/access-control/roles'),
+        api.get('/admin/access-control/permissions'),
       ])
       setRoles(nextRoles)
       setPermissions(nextPermissions)
@@ -34,10 +34,10 @@ export default function AccessControlPage({ onNotify, onError }) {
     event.preventDefault()
     try {
       if (editingRole) {
-        await api.put(`/api/admin/access-control/roles/${editingRole.id}`, roleForm)
+        await api.put(`/admin/access-control/roles/${editingRole.id}`, roleForm)
         onNotify('Role updated.')
       } else {
-        await api.post('/api/admin/access-control/roles', roleForm)
+        await api.post('/admin/access-control/roles', roleForm)
         onNotify('Role created.')
       }
       setRoleForm(emptyRole)
@@ -51,7 +51,7 @@ export default function AccessControlPage({ onNotify, onError }) {
   const removeRole = async (role) => {
     if (!window.confirm(`Delete the ${role.name} role?`)) return
     try {
-      await api.delete(`/api/admin/access-control/roles/${role.id}`)
+      await api.delete(`/admin/access-control/roles/${role.id}`)
       onNotify('Role deleted.')
       await load()
     } catch (error) {
@@ -62,7 +62,7 @@ export default function AccessControlPage({ onNotify, onError }) {
   const createPermission = async (event) => {
     event.preventDefault()
     try {
-      await api.post('/api/admin/access-control/permissions', permissionForm)
+      await api.post('/admin/access-control/permissions', permissionForm)
       setPermissionForm({ resource: '', action: '', description: '' })
       onNotify('Permission created.')
       await load()
@@ -74,7 +74,7 @@ export default function AccessControlPage({ onNotify, onError }) {
   const removePermission = async (permission) => {
     if (!window.confirm(`Delete ${permission.name}?`)) return
     try {
-      await api.delete(`/api/admin/access-control/permissions/${permission.id}`)
+      await api.delete(`/admin/access-control/permissions/${permission.id}`)
       onNotify('Permission deleted.')
       await load()
     } catch (error) {
