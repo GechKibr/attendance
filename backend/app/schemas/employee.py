@@ -1,166 +1,105 @@
-from datetime import datetime
+from datetime import date, datetime
 
-from sqlalchemy import (
-    String,
-    Boolean,
-    DateTime,
-    ForeignKey,
-    Index,
-    func,
-    Integer, 
-    LargeBinary,
-)
-from sqlalchemy.orm import (
-    Mapped,
-    mapped_column,
-    relationship,
-)
+from fastapi import Form
+from pydantic import EmailStr, Field, model_validator
 
-from app.core.database import Base
+from app.schemas.common import Id, InputModel, OutputModel, PersonName, Phone, UpdateModel, text
+from app.schemas.department import DepartmentOut
+from app.schemas.position import PositionOut
+
+__all__ = [
+    "EmployeeCreate", "EmployeeUpdate", "EmployeeOut", "EmployeeResponse",
+    "EmployeeBrief", "Employee",
+]
+
+EmployeeCode = text(1, 30, r"^[A-Za-z0-9][A-Za-z0-9_-]*$")
 
 
-class Employee(Base):
+class EmployeeCreate(InputModel):
+    employee_code: EmployeeCode
+    first_name: PersonName
+    last_name: PersonName
+    email: EmailStr
+    phone: Phone | None = None
+    department_id: Id
+    position_id: Id | None = None
+    active: bool = True
+    hired_on: date | None = None
+    terminated_on: date | None = None
 
-    __tablename__ = "employees"
+    @model_validator(mode="after")
+    def _valid_employment_dates(self):
+        if self.hired_on and self.terminated_on and self.terminated_on < self.hired_on:
+            raise ValueError("terminated_on cannot be before hired_on.")
+        return self
 
-    id: Mapped[int] = mapped_column(
-        primary_key=True,
-    )
-
-    employee_code: Mapped[str] = mapped_column(
-        String(30),
-        unique=True,
-        index=True,
-        nullable=False,
-    )
-
-    first_name: Mapped[str] = mapped_column(
-        String(100),
-        nullable=False,
-    )
-
-    last_name: Mapped[str] = mapped_column(
-        String(100),
-        nullable=False,
-    )
-
-    email: Mapped[str] = mapped_column(
-        String(255),
-        unique=True,
-        index=True,
-        nullable=False,
-    )
-
-    phone: Mapped[str | None] = mapped_column(
-        String(30),
-        nullable=True,
-    )
-
-    department_id: Mapped[int] = mapped_column(
-        ForeignKey(
-            "departments.id",
-            ondelete="RESTRICT",
-        ),
-        nullable=False,
-        index=True,
-    )
-
-    position_id: Mapped[int | None] = mapped_column(
-        ForeignKey(
-            "positions.id",
-            ondelete="SET NULL",
-        ),
-        nullable=True,
-        index=True,
-    )
-
-    active: Mapped[bool] = mapped_column(
-        Boolean,
-        default=True,
-        nullable=False,
-        server_default="true",
-    )
-
-    hired_at: Mapped[datetime | None] = mapped_column(
-        DateTime(timezone=True),
-        nullable=True,
-    )
-
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True),
-        server_default=func.now(),
-        nullable=False,
-    )
-
-    updated_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True),
-        server_default=func.now(),
-        onupdate=func.now(),
-        nullable=False,
-    )
-
-    # Employee -> Department
-    department: Mapped["Department"] = relationship(
-        back_populates="employees",
-        foreign_keys=[department_id],
-    )
-
-    # Employee -> Position
-    position: Mapped["Position | None"] = relationship(
-        back_populates="employees",
-    )
-
-    # Employee -> User (one-to-one)
-    user: Mapped["User | None"] = relationship(
-        back_populates="employee",
-        uselist=False,
-    )
-
-    shift_assignments: Mapped[list["EmployeeShift"]] = relationship(
-    back_populates="employee",
-    cascade="all, delete-orphan",
-)
-
-    __table_args__ = (
-        Index(
-            "ix_employee_department_active",
-            "department_id",
-            "active",
-        ),
-    )
-
-    @property
-    def full_name(self) -> str:
-        return f"{self.first_name} {self.last_name}"
-
-    def __repr__(self):
-        return (
-            f"<Employee("
-            f"id={self.id}, "
-            f"code={self.employee_code}, "
-            f"name={self.full_name}"
-            f")>"
+    @classmethod
+    def as_form(
+        cls,
+        employee_code: str = Form(...),
+        first_name: str = Form(...),
+        last_name: str = Form(...),
+        email: EmailStr = Form(...),
+        phone: str | None = Form(None),
+        department_id: int = Form(...),
+        position_id: int | None = Form(None),
+        active: bool = Form(True),
+        hired_on: date | None = Form(None),
+        terminated_on: date | None = Form(None),
+    ) -> "EmployeeCreate":
+        return cls(
+            employee_code=employee_code, first_name=first_name, last_name=last_name,
+            email=email, phone=phone, department_id=department_id,
+            position_id=position_id, active=active, hired_on=hired_on,
+            terminated_on=terminated_on,
         )
 
 
+class EmployeeUpdate(UpdateModel):
+    non_nullable = frozenset({"employee_code", "first_name", "last_name", "email", "department_id", "active"})
+    employee_code: EmployeeCode | None = None
+    first_name: PersonName | None = None
+    last_name: PersonName | None = None
+    email: EmailStr | None = None
+    phone: Phone | None = None
+    department_id: Id | None = None
+    position_id: Id | None = None
+    active: bool | None = None
+    hired_on: date | None = None
+    terminated_on: date | None = None
+
+    @model_validator(mode="after")
+    def _valid_employment_dates(self):
+        if self.hired_on and self.terminated_on and self.terminated_on < self.hired_on:
+            raise ValueError("terminated_on cannot be before hired_on.")
+        return self
 
 
+class EmployeeBrief(OutputModel):
+    id: int
+    employee_code: str
+    full_name: str
+    active: bool
 
 
+class EmployeeOut(OutputModel):
+    id: int
+    employee_code: str
+    first_name: str
+    last_name: str
+    full_name: str
+    email: EmailStr
+    phone: str | None
+    department_id: int
+    position_id: int | None
+    active: bool
+    hired_on: date | None
+    terminated_on: date | None
+    created_at: datetime
+    updated_at: datetime
+    department: DepartmentOut | None = None
+    position: PositionOut | None = None
 
-class FaceTemplate(Base):
-    __tablename__ = "face_templates"
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    employee_id: Mapped[int] = mapped_column(
-        ForeignKey("employees.id"),
-        nullable=False,
-        unique=True,
-    )
-    embedding: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime,
-        nullable=False,
-    )
-
-
+EmployeeResponse = EmployeeOut
+Employee = EmployeeOut

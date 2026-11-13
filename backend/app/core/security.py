@@ -1,118 +1,87 @@
+"""Password / PIN hashing (Argon2id) and opaque token creation + hashing.
+
+Tokens are random strings (not JWT). Only their HMAC-SHA256 hash is stored
+(auth_sessions.token_hash, devices.api_key_hash), so a database leak does not expose usable
+tokens, and sessions can be revoked server-side.
+"""
 import hashlib
 import hmac
+import re
 import secrets
-from datetime import datetime, timedelta, timezone
-from fastapi import Depends, HTTPException, status
-from fastapi.security import OAuth2PasswordBearer
-from sqlalchemy.orm import Session
-from app.core.database import get_db
-from app.schemas import AuthSession ,User
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
-SESSION_DAYS = 7
+from argon2 import PasswordHasher
+from argon2.exceptions import InvalidHashError, VerificationError
+
+from app.core.config import settings
+
+_hasher = PasswordHasher()  # Argon2id with library defaults
+# Verified against when a username does not exist, so response time doesn't reveal valid usernames.
+DUMMY_HASH = _hasher.hash(secrets.token_urlsafe(16))
+
+MIN_PASSWORD_LENGTH = 8
+_PIN_RE = re.compile(r"^\d{4,8}$")
 
 
-def _now() -> datetime:
-    return datetime.now(timezone.utc).replace(tzinfo=None)
+# ------------------------------------------------------------------ passwords
+def validate_password_strength(password: str) -> None:
+    """Raise ValueError with a user-friendly message if the password is too weak."""
+    if len(password) < MIN_PASSWORD_LENGTH:
+        raise ValueError(f"Password must be at least {MIN_PASSWORD_LENGTH} characters long.")
+    if password.isdigit() or password.isalpha():
+        raise ValueError("Password must mix letters with digits or symbols.")
+    if len(set(password)) < 5:
+        raise ValueError("Password is too repetitive.")
 
 
 def hash_password(password: str) -> str:
-    salt = secrets.token_bytes(16)
-    digest = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, 310_000)
-    return f"pbkdf2_sha256$310000${salt.hex()}${digest.hex()}"
+    return _hasher.hash(password)
 
 
-def verify_password(password: str, encoded: str) -> bool:
+def verify_password(password: str, password_hash: str) -> bool:
     try:
-        algorithm, rounds, salt_hex, digest_hex = encoded.split("$")
-        if algorithm != "pbkdf2_sha256":
-            return False
-        expected = hashlib.pbkdf2_hmac(
-            "sha256", password.encode(), bytes.fromhex(salt_hex), int(rounds)
-        )
-        return hmac.compare_digest(expected.hex(), digest_hex)
-    except (TypeError, ValueError):
+        return _hasher.verify(password_hash, password)
+    except (VerificationError, InvalidHashError):  # VerifyMismatchError is a VerificationError
         return False
 
 
-def has_role(user: User, role_name: str) -> bool:
-    """Return whether a user has the requested role."""
-    if hasattr(user, "has_role"):
-        return user.has_role(role_name)
-    return getattr(user, "role", None) == role_name
+def password_needs_rehash(password_hash: str) -> bool:
+    """True when Argon2 parameters were strengthened since this hash was made."""
+    return _hasher.check_needs_rehash(password_hash)
 
 
-def create_session(user: User, db: Session) -> tuple[str, datetime]:
-    token = secrets.token_urlsafe(32)
-    expires_at = _now() + timedelta(days=SESSION_DAYS)
-    db.add(
-        AuthSession(
-            user_id=user.id,
-            token_hash=hashlib.sha256(token.encode()).hexdigest(),
-            expires_at=expires_at,
-        )
-    )
-    return token, expires_at
+# ------------------------------------------------------------------ PIN (fallback check-in)
+def validate_pin(pin: str) -> None:
+    if not _PIN_RE.match(pin):
+        raise ValueError("PIN must be 4 to 8 digits.")
 
 
-def _token_hash(token: str) -> str:
-    return hashlib.sha256(token.encode()).hexdigest()
+def hash_pin(pin: str) -> str:
+    validate_pin(pin)
+    return _hasher.hash(pin)  # short secret: ALSO rate-limit PIN attempts in the API layer
 
 
-def get_current_user(
-    token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)
-) -> User:
-    session = (
-        db.query(AuthSession)
-        .filter(
-            AuthSession.token_hash == _token_hash(token),
-            AuthSession.revoked_at.is_(None),
-            AuthSession.expires_at > _now(),
-        )
-        .first()
-    )
-    if session is None or session.user is None or not session.user.active:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid or expired session.",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
-    return session.user
+def verify_pin(pin: str, pin_hash: str | None) -> bool:
+    if not pin_hash:
+        verify_password(pin, DUMMY_HASH)  # keep timing similar
+        return False
+    return verify_password(pin, pin_hash)
 
 
-def revoke_session(token: str, db: Session) -> None:
-    session = (
-        db.query(AuthSession)
-        .filter(AuthSession.token_hash == _token_hash(token))
-        .first()
-    )
-    if session is not None:
-        session.revoked_at = _now()
+# ------------------------------------------------------------------ tokens / API keys
+def generate_token(nbytes: int = 32) -> str:
+    """URL-safe random token for user sessions (~43 chars for 32 bytes)."""
+    return secrets.token_urlsafe(nbytes)
 
 
-def require_roles(*roles: str):
-    def dependency(user: User = Depends(get_current_user)) -> User:
-        if not any(user.has_role(role) for role in roles):
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="You do not have permission to perform this action.",
-            )
-        return user
-
-    return dependency
+def generate_device_api_key() -> str:
+    """API key for a kiosk. Show it ONCE at creation, store only hash_token(key)."""
+    return "dk_" + secrets.token_urlsafe(32)
 
 
-def require_permission(resource: str, action: str):
-    """Authorize a request from the user's current role permissions."""
+def hash_token(token: str) -> str:
+    """Deterministic keyed hash (64 hex chars) so the database can look tokens up by hash."""
+    return hmac.new(settings.secret_key.encode(), token.encode(), hashlib.sha256).hexdigest()
 
-    def dependency(user: User = Depends(get_current_user)) -> User:
-        if not user.is_superuser and not user.has_permission(resource, action):
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail=(
-                    f"Permission required: {resource}:{action}."
-                ),
-            )
-        return user
 
-    return dependency
+def tokens_match(token: str, token_hash: str) -> bool:
+    return hmac.compare_digest(hash_token(token), token_hash)

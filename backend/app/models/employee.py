@@ -1,126 +1,67 @@
-from typing import Annotated, Self
+from datetime import date
 
-from fastapi import Form
-from pydantic import (
-    BaseModel,
-    ConfigDict,
-    EmailStr,
-    Field,
-    field_validator,
-    model_validator,
-)
-from app.models.department import DepartmentResponse
-from app.models.position import PositionResponse
+from sqlalchemy import Boolean, CheckConstraint, Date, ForeignKey, Index, String
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-EmployeeCode = Annotated[str, Field(min_length=1, max_length=50)]
-PersonName = Annotated[str, Field(min_length=1, max_length=100)]
+from app.core.database import Base
+from app.models.mixins import TimestampMixin
 
 
-class EmployeeCreate(BaseModel):
-    """Validate data when creating a new employee."""
+class Employee(TimestampMixin, Base):
+    __tablename__ = "employees"
 
-    employee_code: EmployeeCode
-    first_name: PersonName
-    last_name: PersonName
-    email: EmailStr
-    phone: str | None = Field(default=None, max_length=30)
-    department_id: int = Field(gt=0)
-    position_id: int | None = Field(default=None, gt=0)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    employee_code: Mapped[str] = mapped_column(String(30), unique=True, nullable=False)
+    first_name: Mapped[str] = mapped_column(String(100), nullable=False)
+    last_name: Mapped[str] = mapped_column(String(100), nullable=False)
+    email: Mapped[str] = mapped_column(String(255), unique=True, nullable=False)
+    phone: Mapped[str | None] = mapped_column(String(30))
 
-    @field_validator(
-        "employee_code",
-        "first_name",
-        "last_name",
-        mode="before",
+    # hashed PIN for the fallback check-in method (never store plain text)
+    pin_hash: Mapped[str | None] = mapped_column(String(255))
+
+    department_id: Mapped[int] = mapped_column(
+        ForeignKey("departments.id", ondelete="RESTRICT"), nullable=False
     )
-    @classmethod
-    def strip_strings(cls, value):
-        if isinstance(value, str):
-            value = value.strip()
-        return value
-
-    @field_validator("phone", mode="before")
-    @classmethod
-    def normalize_phone(cls, value):
-        if isinstance(value, str):
-            value = value.strip()
-            return value or None
-        return value
-
-    @classmethod
-    def as_form(
-        cls,
-        employee_code: Annotated[str, Form()],
-        first_name: Annotated[str, Form()],
-        last_name: Annotated[str, Form()],
-        email: Annotated[EmailStr, Form()],
-        department_id: Annotated[int, Form()],
-        phone: Annotated[str | None, Form()] = None,
-        position_id: Annotated[int | None, Form()] = None,
-    ) -> Self:
-        return cls(
-            employee_code=employee_code,
-            first_name=first_name,
-            last_name=last_name,
-            email=email,
-            department_id=department_id,
-            phone=phone,
-            position_id=position_id,
-        )
-
-
-class EmployeeUpdate(BaseModel):
-    """Partial employee update. Unspecified fields remain unchanged."""
-
-    employee_code: EmployeeCode | None = None
-    first_name: PersonName | None = None
-    last_name: PersonName | None = None
-    email: EmailStr | None = None
-    phone: str | None = Field(default=None, max_length=30)
-    department_id: int | None = Field(default=None, gt=0)
-    position_id: int | None = Field(default=None, gt=0)
-    active: bool | None = None
-
-    @field_validator(
-        "employee_code",
-        "first_name",
-        "last_name",
-        "phone",
-        mode="before",
+    position_id: Mapped[int | None] = mapped_column(
+        ForeignKey("positions.id", ondelete="SET NULL"), index=True
     )
-    @classmethod
-    def strip_optional_strings(cls, value):
-        if isinstance(value, str):
-            value = value.strip()
-        return value
 
-    @model_validator(mode="after")
-    def validate_not_empty(self):
-        if not self.model_fields_set:
-            raise ValueError("At least one field must be provided.")
-        return self
+    active: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true", nullable=False)
+    hired_on: Mapped[date | None] = mapped_column(Date)
+    terminated_on: Mapped[date | None] = mapped_column(Date)
 
+    department: Mapped["Department"] = relationship(back_populates="employees")
+    position: Mapped["Position | None"] = relationship(back_populates="employees")
+    user: Mapped["User | None"] = relationship(back_populates="employee", uselist=False)
 
-class EmployeeResponse(BaseModel):
-    """Public employee information."""
+    shift_assignments: Mapped[list["EmployeeShift"]] = relationship(
+        back_populates="employee", cascade="all, delete-orphan", passive_deletes=True
+    )
+    face_templates: Mapped[list["FaceTemplate"]] = relationship(
+        back_populates="employee", cascade="all, delete-orphan", passive_deletes=True
+    )
+    enrollment_sessions: Mapped[list["EnrollmentSession"]] = relationship(
+        back_populates="employee", cascade="all, delete-orphan", passive_deletes=True
+    )
+    consents: Mapped[list["Consent"]] = relationship(
+        back_populates="employee", cascade="all, delete-orphan", passive_deletes=True
+    )
+    # history tables: never cascade-delete; deactivate the employee instead
+    attendance_records: Mapped[list["AttendanceRecord"]] = relationship(back_populates="employee")
+    leave_requests: Mapped[list["LeaveRequest"]] = relationship(back_populates="employee")
 
-    model_config = ConfigDict(from_attributes=True)
-
-    id: int
-    employee_code: str
-    first_name: str
-    last_name: str
-    email: EmailStr
-    phone: str | None
-    department_id: int
-    position_id: int | None
-    active: bool
+    __table_args__ = (
+        Index("ix_employees_department_active", "department_id", "active"),
+        CheckConstraint(
+            "terminated_on IS NULL OR hired_on IS NULL OR terminated_on >= hired_on",
+            name="termination_after_hire",
+        ),
+    )
 
     @property
     def full_name(self) -> str:
         return f"{self.first_name} {self.last_name}"
 
-
-class EmployeeDetailResponse(EmployeeResponse):
-    department: DepartmentResponse | None = None
-    position: PositionResponse | None = None
+    def __repr__(self):
+        return f"<Employee(id={self.id}, code={self.employee_code}, name={self.full_name})>"

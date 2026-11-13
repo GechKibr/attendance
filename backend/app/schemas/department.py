@@ -1,47 +1,30 @@
-from sqlalchemy import (
-    String,
-    ForeignKey,
-    UniqueConstraint,
-)
-from sqlalchemy.orm import (
-    Mapped,
-    mapped_column,
-    relationship,
-)
+from datetime import datetime
 
-from app.core.database import Base
+from app.schemas.common import InputModel, OutputModel, UpdateModel, optional_text, text
+
+__all__ = ["DepartmentCreate", "DepartmentUpdate", "DepartmentOut", "Department"]
 
 
-class Department(Base):
+class DepartmentCreate(InputModel):
+    name: text(1, 100)
+    description: optional_text(500) = None
+    active: bool = True
 
-    __tablename__ = "departments"
 
-    id: Mapped[int] = mapped_column(
-        primary_key=True,
-    )
+class DepartmentUpdate(UpdateModel):
+    non_nullable = frozenset({"name", "active"})
+    name: text(1, 100) | None = None
+    description: optional_text(500) = None
+    active: bool | None = None
 
-    name: Mapped[str] = mapped_column(
-        String(100),
-        nullable=False,
-    )
 
-    description: Mapped[str | None] = mapped_column(
-        String(500),
-        nullable=True,
-    )
+class DepartmentOut(OutputModel):
+    id: int
+    name: str
+    description: str | None
+    active: bool
+    created_at: datetime
+    updated_at: datetime
 
-    # Department -> Employees (one-to-many)
-    employees: Mapped[list["Employee"]] = relationship(
-        back_populates="department",
-        foreign_keys="Employee.department_id",
-    )
 
-    __table_args__ = (
-        UniqueConstraint(
-            "name",
-            name="uq_department_name",
-        ),
-    )
-
-    def __repr__(self):
-        return f"<Department(id={self.id}, name={self.name})>"
+Department = DepartmentOut

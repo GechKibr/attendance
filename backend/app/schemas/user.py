@@ -1,115 +1,61 @@
 from datetime import datetime
 
-from sqlalchemy import (
-    String,
-    Boolean,
-    DateTime,
-    ForeignKey,
-    Index,
-    func,
-)
-from sqlalchemy.orm import (
-    Mapped,
-    mapped_column,
-    relationship,
-)
+from pydantic import model_validator
 
-from app.core.database import Base
-from app.schemas.associations import user_roles
+from app.schemas.common import (IdList, Id, InputModel, NewPassword, OutputModel, UpdateModel, text)
+from app.schemas.role import RoleBrief
+
+__all__ = ["UserCreate", "UserUpdate", "UserOut", "UserBrief"]
+
+Username = text(3, 100, r"^[A-Za-z0-9][A-Za-z0-9._@-]*$")
 
 
-class User(Base):
+def _password_must_not_contain_username(username: str, password) -> None:
+    if password is not None and username.lower() in password.get_secret_value().lower():
+        raise ValueError("Password must not contain the username.")
 
-    __tablename__ = "users"
 
-    id: Mapped[int] = mapped_column(
-        primary_key=True,
-    )
+class UserCreate(InputModel):
+    username: Username
+    password: NewPassword
+    employee_id: Id | None = None            # one user per employee (unique in the database)
+    role_ids: IdList = []
+    active: bool = True
+    is_superuser: bool = False               # only a superuser may set this - enforced in the API
+    must_change_password: bool = True
 
-    employee_id: Mapped[int | None] = mapped_column(
-        ForeignKey(
-            "employees.id",
-            ondelete="SET NULL",
-        ),
-        unique=True,
-        nullable=True,
-    )
+    @model_validator(mode="after")
+    def _check(self):
+        _password_must_not_contain_username(self.username, self.password)
+        return self
 
-    username: Mapped[str] = mapped_column(
-        String(100),
-        unique=True,
-        index=True,
-        nullable=False,
-    )
 
-    password_hash: Mapped[str] = mapped_column(
-        String(255),
-        nullable=False,
-    )
+class UserUpdate(UpdateModel):
+    """Passwords are changed through schemas.auth (ChangePasswordRequest / AdminPasswordReset)."""
+    non_nullable = frozenset({"active", "is_superuser", "role_ids", "must_change_password"})
+    employee_id: Id | None = None            # null unlinks the employee
+    role_ids: IdList | None = None
+    active: bool | None = None
+    is_superuser: bool | None = None
+    must_change_password: bool | None = None
 
-    active: Mapped[bool] = mapped_column(
-        Boolean,
-        default=True,
-        server_default="true",
-        nullable=False,
-    )
 
-    is_superuser: Mapped[bool] = mapped_column(
-        Boolean,
-        default=False,
-        server_default="false",
-        nullable=False,
-    )
+class UserBrief(OutputModel):
+    id: int
+    username: str
 
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True),
-        server_default=func.now(),
-        nullable=False,
-    )
 
-    updated_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True),
-        server_default=func.now(),
-        onupdate=func.now(),
-        nullable=False,
-    )
+class UserOut(OutputModel):
+    id: int
+    username: str
+    employee_id: int | None
+    active: bool
+    is_superuser: bool
+    must_change_password: bool
+    last_login_at: datetime | None
+    created_at: datetime
+    updated_at: datetime
+    roles: list[RoleBrief] = []
 
-    # User -> Employee
-    employee: Mapped["Employee | None"] = relationship(
-        back_populates="user",
-    )
 
-    # User -> Roles (many-to-many)
-    roles: Mapped[list["Role"]] = relationship(
-        secondary=user_roles,
-        back_populates="users",
-    )
-
-    # User -> Authentication sessions
-    sessions: Mapped[list["AuthSession"]] = relationship(
-        back_populates="user",
-        cascade="all, delete-orphan",
-    )
-
-    __table_args__ = (
-        Index(
-            "ix_user_active",
-            "active",
-        ),
-    )
-
-    def has_role(self, role_name: str) -> bool:
-        return any(
-            role.name == role_name
-            for role in self.roles
-        )
-
-    def has_permission(self, resource: str, action: str) -> bool:
-        return any(
-            permission.resource == resource and permission.action == action
-            for role in self.roles
-            for permission in role.permissions
-        )
-
-    def __repr__(self):
-        return f"<User(id={self.id}, username={self.username})>"
+User = UserOut

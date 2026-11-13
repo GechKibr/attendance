@@ -1,45 +1,36 @@
-from sqlalchemy import String
-from sqlalchemy.orm import (
-    Mapped,
-    mapped_column,
-    relationship,
-)
+from app.schemas.common import IdList, InputModel, OutputModel, UpdateModel, optional_text, text
+from app.schemas.permission import PermissionOut
 
-from app.core.database import Base
-from app.schemas.associations import (
-    user_roles,
-    role_permissions,
-)
+__all__ = ["RoleBrief", "RoleCreate", "RoleUpdate", "RoleOut"]
+
+RoleName = text(2, 50, r"^[a-z][a-z0-9_]*$")
 
 
-class Role(Base):
+class RoleBrief(OutputModel):
+    id: int
+    name: str
 
-    __tablename__ = "roles"
 
-    id: Mapped[int] = mapped_column(
-        primary_key=True,
-    )
+class RoleCreate(InputModel):
+    name: RoleName
+    description: optional_text(255) = None
+    permission_ids: IdList = []
 
-    name: Mapped[str] = mapped_column(
-        String(50),
-        unique=True,
-        nullable=False,
-    )
 
-    description: Mapped[str | None] = mapped_column(
-        String(255),
-        nullable=True,
-    )
+class RoleUpdate(UpdateModel):
+    """System roles (is_system) cannot be renamed or deleted - enforced by the service."""
+    non_nullable = frozenset({"name", "permission_ids"})
+    name: RoleName | None = None
+    description: optional_text(255) = None
+    permission_ids: IdList | None = None
 
-    users: Mapped[list["User"]] = relationship(
-        secondary=user_roles,
-        back_populates="roles",
-    )
 
-    permissions: Mapped[list["Permission"]] = relationship(
-        secondary=role_permissions,
-        back_populates="roles",
-    )
+class RoleOut(OutputModel):
+    id: int
+    name: str
+    description: str | None
+    is_system: bool
+    permissions: list[PermissionOut] = []
 
-    def __repr__(self):
-        return f"<Role(id={self.id}, name={self.name})>"
+
+Role = RoleOut

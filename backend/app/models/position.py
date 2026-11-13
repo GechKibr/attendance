@@ -1,21 +1,18 @@
-from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import String
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.core.database import Base
+from app.models.mixins import TimestampMixin
 
 
-class PositionCreate(BaseModel):
-    title: str = Field(min_length=2, max_length=100)
-    description: str | None = Field(default=None, max_length=500)
+class Position(TimestampMixin, Base):
+    __tablename__ = "positions"
 
+    id: Mapped[int] = mapped_column(primary_key=True)
+    title: Mapped[str] = mapped_column(String(100), unique=True, nullable=False)
+    description: Mapped[str | None] = mapped_column(String(500))
 
-class PositionUpdate(BaseModel):
-    title: str | None = Field(default=None, min_length=2, max_length=100)
-    description: str | None = Field(default=None, max_length=500)
+    employees: Mapped[list["Employee"]] = relationship(back_populates="position")
 
-    model_config = ConfigDict(extra="forbid")
-
-
-class PositionResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    id: int
-    title: str
-    description: str | None
+    def __repr__(self):
+        return f"<Position(id={self.id}, title={self.title})>"

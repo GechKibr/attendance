@@ -1,100 +1,46 @@
-from datetime import date, time
+from datetime import time
 
-from pydantic import (
-    BaseModel,
-    ConfigDict,
-    Field,
-    field_validator,
-    model_validator,
-)
+from sqlalchemy import Boolean, CheckConstraint, Integer, SmallInteger, String, Time
+from sqlalchemy.dialects.postgresql import ARRAY
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.core.database import Base
+from app.models.mixins import TimestampMixin
 
 
-class ShiftCreate(BaseModel):
-    name: str = Field(min_length=2, max_length=100)
+class Shift(TimestampMixin, Base):
+    __tablename__ = "shifts"
 
-    start_time: time
-    end_time: time
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(100), unique=True, nullable=False)
+    start_time: Mapped[time] = mapped_column(Time, nullable=False)
+    end_time: Mapped[time] = mapped_column(Time, nullable=False)
+    grace_minutes: Mapped[int] = mapped_column(Integer, default=15, server_default="15", nullable=False)
+    # minimum worked minutes to count as a full day (below this -> half_day)
+    min_full_day_minutes: Mapped[int | None] = mapped_column(Integer)
+    break_minutes: Mapped[int] = mapped_column(Integer, default=0, server_default="0", nullable=False)
 
-    grace_minutes: int = Field(default=15, ge=0, le=1440)
+    # Monday=0 ... Sunday=6
+    working_days: Mapped[list[int]] = mapped_column(
+        ARRAY(SmallInteger),
+        default=lambda: [0, 1, 2, 3, 4],
+        server_default="{0,1,2,3,4}",
+        nullable=False,
+    )
+    active: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true", nullable=False)
 
-    working_days: list[int] = Field(
-        default_factory=lambda: [0, 1, 2, 3, 4],
-        min_length=1,
-        max_length=7,
+    assignments: Mapped[list["EmployeeShift"]] = relationship(back_populates="shift")
+
+    __table_args__ = (
+        CheckConstraint("grace_minutes >= 0", name="grace_nonneg"),
+        CheckConstraint("break_minutes >= 0", name="break_nonneg"),
+        CheckConstraint(
+            "cardinality(working_days) > 0 AND working_days <@ ARRAY[0,1,2,3,4,5,6]::smallint[]",
+            name="working_days_valid",
+        ),
     )
 
-    @field_validator("working_days")
-    @classmethod
-    def validate_working_days(cls, days: list[int]):
-        if any(day < 0 or day > 6 for day in days):
-            raise ValueError(
-                "Working days must be between 0 and 6."
-            )
-
-        if len(days) != len(set(days)):
-            raise ValueError("Working days cannot contain duplicates.")
-
-        return sorted(days)
-
-    model_config = ConfigDict(str_strip_whitespace=True)
-
-
-class ShiftUpdate(BaseModel):
-    name: str | None = Field(default=None, min_length=2, max_length=100)
-    start_time: time | None = None
-    end_time: time | None = None
-    grace_minutes: int | None = Field(default=None, ge=0, le=1440)
-    working_days: list[int] | None = Field(
-        default=None,
-        min_length=1,
-        max_length=7,
-    )
-
-    @field_validator("working_days")
-    @classmethod
-    def validate_working_days(cls, days):
-        if days is None:
-            return days
-
-        if any(day < 0 or day > 6 for day in days):
-            raise ValueError("Working days must be between 0 and 6.")
-
-        if len(days) != len(set(days)):
-            raise ValueError("Working days cannot contain duplicates.")
-
-        return sorted(days)
-
-
-class ShiftResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    id: int
-    name: str
-    start_time: time
-    end_time: time
-    grace_minutes: int
-    working_days: list[int]
-
-
-class ShiftAssignmentCreate(BaseModel):
-    employee_id: int = Field(gt=0)
-    shift_id: int = Field(gt=0)
-    from_date: date
-    to_date: date | None = None
-
-    @model_validator(mode="after")
-    def validate_assignment_dates(self):
-        if self.to_date is not None and self.to_date < self.from_date:
-            raise ValueError(
-                "Assignment end date cannot be earlier than start date."
-            )
-        return self
-
-
-class ShiftAssignmentResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    employee_id: int
-    shift_id: int
-    from_date: date
-    to_date: date | None
+    @property
+    def crosses_midnight(self) -> bool:
+        """Night shift e.g. 22:00 -> 06:00. work_date = the day the shift STARTS."""
+        return self.end_time <= self.start_time

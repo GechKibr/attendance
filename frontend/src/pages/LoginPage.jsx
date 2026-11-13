@@ -1,41 +1,22 @@
-import { LockKeyhole, ShieldCheck } from 'lucide-react'
 import { useState } from 'react'
-import api from '../api'
+import { Eye, EyeOff, LockKeyhole, UserRound } from 'lucide-react'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { useAuthStore } from '../store/authStore'
+import { getErrorMessage } from '../api/client'
+import { Button } from '../components/ui'
 
-export default function LoginPage({ onLogin }) {
+export default function LoginPage() {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
+  const [show, setShow] = useState(false)
   const [error, setError] = useState('')
-  const [busy, setBusy] = useState(false)
-
-  const submit = async (event) => {
-    event.preventDefault()
-    setBusy(true)
-    setError('')
-    try {
-      const body = new URLSearchParams({ username, password })
-      const { data } = await api.post('/auth/login', body, {
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      })
-      localStorage.setItem('attendance_token', data.access_token)
-      onLogin(data.user)
-    } catch (requestError) {
-      setError(requestError.response?.data?.detail || 'Unable to sign in. Check your credentials.')
-      setBusy(false)
-    }
+  const [loading, setLoading] = useState(false)
+  const login = useAuthStore((s) => s.login)
+  const navigate = useNavigate()
+  const location = useLocation()
+  async function submit(e) {
+    e.preventDefault(); setError(''); setLoading(true)
+    try { await login({ username, password }); navigate(location.state?.from || '/', { replace: true }) } catch (err) { setError(getErrorMessage(err)) } finally { setLoading(false) }
   }
-
-  return <main className="login-shell">
-    <section className="login-card">
-      <div className="login-brand"><div className="brand-mark"><ShieldCheck size={22} /></div><span>Attend<span className="brand-accent">ly</span></span></div>
-      <h1>Welcome back</h1>
-      <p className="muted">Sign in to manage attendance and employee records.</p>
-      <form onSubmit={submit} className="login-form">
-        <label className="field">Username<input value={username} onChange={(event) => setUsername(event.target.value)} autoComplete="username" required /></label>
-        <label className="field">Password<input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" required /></label>
-        {error && <p className="camera-error form-error">{error}</p>}
-        <button className="button primary login-button" disabled={busy}>{busy ? 'Signing in...' : <><LockKeyhole size={16} /> Sign in</>}</button>
-      </form>
-    </section>
-  </main>
+  return <div className="login-page"><div className="login-visual"><div className="login-orbit orbit-one" /><div className="login-orbit orbit-two" /><div className="login-visual-copy"><div className="brand"><div className="brand-mark">M</div><span>M-attendance</span></div><h1>Attendance that moves with your people.</h1><p>One calm workspace for face enrollment, daily presence, and decisions that keep your organization moving.</p><div className="login-stat"><strong>01</strong><span>Secure, permission-aware operations</span></div></div></div><div className="login-form-wrap"><form className="login-form" onSubmit={submit}><p className="eyebrow">WELCOME BACK</p><h2>Sign in to your workspace</h2><p className="muted">Use your organization account to continue.</p>{error && <div className="form-error">{error}</div>}<label>Username<div className="input-with-icon"><UserRound size={17} /><input required value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" placeholder="you@organization" /></div></label><label>Password<div className="input-with-icon"><LockKeyhole size={17} /><input required type={show ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" placeholder="Enter your password" /><button type="button" className="input-action" onClick={() => setShow(!show)}>{show ? <EyeOff size={17} /> : <Eye size={17} />}</button></div></label><Button loading={loading} className="full-width">Sign in</Button><p className="login-foot">Protected by your organization's session policy.</p></form></div></div>
 }

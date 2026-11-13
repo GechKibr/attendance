@@ -1,47 +1,22 @@
-from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import Boolean, String
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.core.database import Base
+from app.models.associations import role_permissions, user_roles
 
 
-class PermissionCreate(BaseModel):
-    resource: str = Field(min_length=1, max_length=100)
-    action: str = Field(min_length=1, max_length=50)
-    description: str | None = Field(default=None, max_length=500)
+class Role(Base):
+    __tablename__ = "roles"
 
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(50), unique=True, nullable=False)
+    description: Mapped[str | None] = mapped_column(String(255))
+    is_system: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false", nullable=False)
 
-class PermissionUpdate(BaseModel):
-    resource: str | None = Field(default=None, min_length=1, max_length=100)
-    action: str | None = Field(default=None, min_length=1, max_length=50)
-    description: str | None = Field(default=None, max_length=500)
+    users: Mapped[list["User"]] = relationship(secondary=user_roles, back_populates="roles")
+    permissions: Mapped[list["Permission"]] = relationship(
+        secondary=role_permissions, back_populates="roles"
+    )
 
-
-class PermissionResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    id: int
-    name: str
-    resource: str
-    action: str
-    description: str | None
-
-
-class RoleCreate(BaseModel):
-    name: str = Field(min_length=2, max_length=100)
-    description: str | None = Field(default=None, max_length=500)
-    permission_ids: list[int] = Field(default_factory=list)
-
-
-class RoleUpdate(BaseModel):
-    name: str | None = Field(default=None, min_length=2, max_length=100)
-    description: str | None = Field(default=None, max_length=500)
-    permission_ids: list[int] | None = None
-
-
-class RoleResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    id: int
-    name: str
-    description: str | None
-
-
-class RoleDetailResponse(RoleResponse):
-    permissions: list[PermissionResponse] = Field(default_factory=list)
+    def __repr__(self):
+        return f"<Role(id={self.id}, name={self.name})>"

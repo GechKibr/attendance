@@ -1,25 +1,19 @@
-from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import Boolean, String
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.core.database import Base
+from app.models.mixins import TimestampMixin
 
 
-class DepartmentCreate(BaseModel):
-    name: str = Field(min_length=2, max_length=100)
-    description: str | None = Field(default=None, max_length=500)
+class Department(TimestampMixin, Base):
+    __tablename__ = "departments"
 
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(100), unique=True, nullable=False)
+    description: Mapped[str | None] = mapped_column(String(500))
+    active: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true", nullable=False)
 
-class DepartmentUpdate(BaseModel):
-    name: str | None = Field(default=None, min_length=2, max_length=100)
-    description: str | None = Field(default=None, max_length=500)
+    employees: Mapped[list["Employee"]] = relationship(back_populates="department")
 
-    model_config = ConfigDict(extra="forbid")
-
-
-class DepartmentResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    id: int
-    name: str
-    description: str | None
-
-
-class DepartmentDetailResponse(DepartmentResponse):
-    employee_count: int = 0
+    def __repr__(self):
+        return f"<Department(id={self.id}, name={self.name})>"

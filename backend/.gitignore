@@ -9,7 +9,5 @@ wheels/
 # Virtual environments
 .venv
 .env
-tutorials/
-tests/
 .vscode
 app/ml_models/

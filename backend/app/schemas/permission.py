@@ -1,57 +1,29 @@
-from sqlalchemy import (
-    String,
-    UniqueConstraint,
-)
-from sqlalchemy.orm import (
-    Mapped,
-    mapped_column,
-    relationship,
-)
+from pydantic import computed_field
 
-from app.core.database import Base
-from app.schemas.associations import role_permissions
+from app.schemas.common import InputModel, OutputModel, optional_text, text
+
+__all__ = ["PermissionCreate", "PermissionOut"]
+
+_ID = r"^[a-z][a-z0-9_]*$"
 
 
-class Permission(Base):
+class PermissionCreate(InputModel):
+    """A permission is identified by resource + action (unique together), e.g. attendance:read."""
+    resource: text(2, 100, _ID)
+    action: text(2, 50, _ID)
+    description: optional_text(255)
 
-    __tablename__ = "permissions"
 
-    id: Mapped[int] = mapped_column(
-        primary_key=True,
-    )
+class PermissionOut(OutputModel):
+    id: int
+    resource: str
+    action: str
+    description: str | None
 
-    name: Mapped[str] = mapped_column(
-        String(100),
-        nullable=False,
-    )
+    @computed_field
+    @property
+    def code(self) -> str:
+        return f"{self.resource}:{self.action}"
 
-    resource: Mapped[str] = mapped_column(
-        String(100),
-        nullable=False,
-    )
 
-    action: Mapped[str] = mapped_column(
-        String(50),
-        nullable=False,
-    )
-
-    description: Mapped[str | None] = mapped_column(
-        String(255),
-        nullable=True,
-    )
-
-    roles: Mapped[list["Role"]] = relationship(
-        secondary=role_permissions,
-        back_populates="permissions",
-    )
-
-    __table_args__ = (
-        UniqueConstraint(
-            "resource",
-            "action",
-            name="uq_permission_resource_action",
-        ),
-    )
-
-    def __repr__(self):
-        return f"<Permission({self.resource}:{self.action})>"
+Permission = PermissionOut

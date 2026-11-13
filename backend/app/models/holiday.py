@@ -1,25 +1,15 @@
-from datetime import date as date_type
+from datetime import date
 
-from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import Boolean, Date, String
+from sqlalchemy.orm import Mapped, mapped_column
 
-
-class HolidayCreate(BaseModel):
-    date: date_type
-    name: str = Field(min_length=1, max_length=200)
-
-    model_config = ConfigDict(str_strip_whitespace=True)
+from app.core.database import Base
 
 
-class HolidayUpdate(BaseModel):
-    date: date_type | None = None
-    name: str | None = Field(default=None, min_length=1, max_length=200)
+class Holiday(Base):
+    __tablename__ = "holidays"
 
-    model_config = ConfigDict(str_strip_whitespace=True)
-
-
-class HolidayResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    id: int
-    date: date_type
-    name: str
+    id: Mapped[int] = mapped_column(primary_key=True)
+    holiday_date: Mapped[date] = mapped_column(Date, unique=True, nullable=False)
+    name: Mapped[str] = mapped_column(String(200), nullable=False)
+    is_half_day: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false", nullable=False)
