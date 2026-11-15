@@ -6,9 +6,15 @@ from app.models.enums import ConsentType, EnrollmentStatus
 from app.schemas.common import Base64Image, Id, InputModel, Note500, OutputModel
 
 __all__ = [
-    "EnrollmentStartRequest", "EnrollmentFrameRequest", "EnrollmentSubmitRequest",
-    "EnrollmentReviewRequest", "EnrollmentSessionOut",
-    "FaceTemplateOut", "ConsentCreate", "ConsentOut", "AttendanceSnapshotOut",
+    "AttendanceSnapshotOut",
+    "ConsentCreate",
+    "ConsentOut",
+    "EnrollmentFrameRequest",
+    "EnrollmentReviewRequest",
+    "EnrollmentSessionOut",
+    "EnrollmentStartRequest",
+    "EnrollmentSubmitRequest",
+    "FaceTemplateOut",
 ]
 
 

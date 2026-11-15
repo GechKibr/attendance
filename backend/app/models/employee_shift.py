@@ -9,11 +9,16 @@ from app.core.database import Base
 
 class EmployeeShift(Base):
     """Shift history per employee; periods for one employee cannot overlap."""
+
     __tablename__ = "employee_shifts"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    employee_id: Mapped[int] = mapped_column(ForeignKey("employees.id", ondelete="CASCADE"), nullable=False)
-    shift_id: Mapped[int] = mapped_column(ForeignKey("shifts.id", ondelete="RESTRICT"), nullable=False, index=True)
+    employee_id: Mapped[int] = mapped_column(
+        ForeignKey("employees.id", ondelete="CASCADE"), nullable=False
+    )
+    shift_id: Mapped[int] = mapped_column(
+        ForeignKey("shifts.id", ondelete="RESTRICT"), nullable=False, index=True
+    )
     from_date: Mapped[date] = mapped_column(Date, nullable=False)
     to_date: Mapped[date | None] = mapped_column(Date)  # NULL = open-ended
 

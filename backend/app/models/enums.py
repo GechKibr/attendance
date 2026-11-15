@@ -8,20 +8,20 @@ class EventType(str, enum.Enum):
 
 class EventSource(str, enum.Enum):
     FACE = "face"
-    MANUAL = "manual"          # entered by HR/admin
-    PIN = "pin"                # fallback when the camera/face fails
-    QR = "qr"                  # fallback
+    MANUAL = "manual"  # entered by HR/admin
+    PIN = "pin"  # fallback when the camera/face fails
+    QR = "qr"  # fallback
     CORRECTION = "correction"  # produced by an approved correction
 
 
 class ScanResult(str, enum.Enum):
     SUCCESS = "success"
     NO_FACE = "no_face"
-    LOW_QUALITY = "low_quality"          # blurry / small / bad pose
+    LOW_QUALITY = "low_quality"  # blurry / small / bad pose
     LIVENESS_FAILED = "liveness_failed"  # photo/video spoof suspected
-    UNKNOWN_FACE = "unknown_face"        # best score below threshold
+    UNKNOWN_FACE = "unknown_face"  # best score below threshold
     AMBIGUOUS_MATCH = "ambiguous_match"  # best vs 2nd-best margin too small
-    DUPLICATE = "duplicate"              # inside cooldown window
+    DUPLICATE = "duplicate"  # inside cooldown window
     INACTIVE_EMPLOYEE = "inactive_employee"
     ERROR = "error"
 
@@ -29,7 +29,7 @@ class ScanResult(str, enum.Enum):
 class RecordStatus(str, enum.Enum):
     ON_TIME = "on_time"
     LATE = "late"
-    INCOMPLETE = "incomplete"   # check-in without check-out
+    INCOMPLETE = "incomplete"  # check-in without check-out
     HALF_DAY = "half_day"
     ABSENT = "absent"
     ON_LEAVE = "on_leave"

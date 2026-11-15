@@ -3,6 +3,7 @@
 NOTE: this module must NOT import app.models (models import Base from here).
 Alembic's env.py imports app.models so autogenerate sees every table.
 """
+
 from collections.abc import Iterator
 from contextlib import contextmanager
 
@@ -27,7 +28,9 @@ class Base(DeclarativeBase):
 
 _engine_kwargs: dict = {"echo": settings.db_echo, "pool_pre_ping": True}
 if not settings.database_url.startswith("sqlite"):
-    _engine_kwargs.update(pool_size=settings.db_pool_size, max_overflow=settings.db_max_overflow)
+    _engine_kwargs.update(
+        pool_size=settings.db_pool_size, max_overflow=settings.db_max_overflow
+    )
 
 engine = create_engine(settings.database_url, **_engine_kwargs)
 

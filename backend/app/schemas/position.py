@@ -2,7 +2,7 @@ from datetime import datetime
 
 from app.schemas.common import InputModel, OutputModel, UpdateModel, optional_text, text
 
-__all__ = ["PositionCreate", "PositionUpdate", "PositionOut", "Position"]
+__all__ = ["Position", "PositionCreate", "PositionOut", "PositionUpdate"]
 
 
 class PositionCreate(InputModel):

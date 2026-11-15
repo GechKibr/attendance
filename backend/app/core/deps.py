@@ -8,6 +8,7 @@ Usage in a router:
     @router.post("/kiosk/scan")
     def scan(device: CurrentDevice, db: DbSession): ...
 """
+
 from collections.abc import Iterator
 from datetime import timedelta
 from typing import Annotated
@@ -15,7 +16,7 @@ from typing import Annotated
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import APIKeyHeader, HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
-from sqlalchemy.orm import Session, joinedload, selectinload
+from sqlalchemy.orm import Session, joinedload
 
 from app.core.clock import as_utc, utcnow
 from app.core.config import settings
@@ -77,7 +78,11 @@ def get_current_session(
 
     stmt = (
         select(AuthSession)
-        .options(joinedload(AuthSession.user).selectinload(User.roles).selectinload(Role.permissions))
+        .options(
+            joinedload(AuthSession.user)
+            .selectinload(User.roles)
+            .selectinload(Role.permissions)
+        )
         .where(AuthSession.token_hash == hash_token(credentials.credentials))
     )
     session = db.scalars(stmt).unique().first()
@@ -89,7 +94,8 @@ def get_current_session(
     # write last_used_at at most once per `session_touch_seconds` (avoid a write on every request)
     now = utcnow()
     if session.last_used_at is None or (
-        now - as_utc(session.last_used_at) > timedelta(seconds=settings.session_touch_seconds)
+        now - as_utc(session.last_used_at)
+        > timedelta(seconds=settings.session_touch_seconds)
     ):
         session.last_used_at = now
         db.commit()
@@ -112,7 +118,9 @@ def require_permission(resource: str, action: str):
 
     def checker(user: CurrentUser) -> User:
         if not user.has_permission(resource, action):
-            raise HTTPException(status.HTTP_403_FORBIDDEN, f"Missing permission: {resource}:{action}")
+            raise HTTPException(
+                status.HTTP_403_FORBIDDEN, f"Missing permission: {resource}:{action}"
+            )
         return user
 
     return checker
@@ -135,7 +143,9 @@ def require_roles(*role_names: str):
 
     def checker(user: CurrentUser) -> User:
         if not (user.is_superuser or any(user.has_role(n) for n in role_names)):
-            raise HTTPException(status.HTTP_403_FORBIDDEN, f"Requires role: {' or '.join(role_names)}")
+            raise HTTPException(
+                status.HTTP_403_FORBIDDEN, f"Requires role: {' or '.join(role_names)}"
+            )
         return user
 
     return checker
@@ -154,13 +164,16 @@ def get_current_device(
 ) -> Device:
     if not api_key:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Missing device key")
-    device = db.scalars(select(Device).where(Device.api_key_hash == hash_token(api_key))).first()
+    device = db.scalars(
+        select(Device).where(Device.api_key_hash == hash_token(api_key))
+    ).first()
     if device is None or not device.active:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid or inactive device")
 
     now = utcnow()
     if device.last_seen_at is None or (
-        now - as_utc(device.last_seen_at) > timedelta(seconds=settings.session_touch_seconds)
+        now - as_utc(device.last_seen_at)
+        > timedelta(seconds=settings.session_touch_seconds)
     ):
         device.last_seen_at = now
         db.commit()

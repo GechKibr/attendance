@@ -10,12 +10,16 @@ router = APIRouter(prefix="/settings", tags=["settings"])
 
 
 @router.get("", response_model=list[SettingDescriptionOut])
-def list_settings(db: DbSession, _: object = Depends(require_permission("settings", "read"))):
+def list_settings(
+    db: DbSession, _: object = Depends(require_permission("settings", "read"))
+):
     return settings_service.describe(db)
 
 
 @router.get("/{key}", response_model=SettingDescriptionOut)
-def get_setting(key: str, db: DbSession, _: object = Depends(require_permission("settings", "read"))):
+def get_setting(
+    key: str, db: DbSession, _: object = Depends(require_permission("settings", "read"))
+):
     for row in settings_service.describe(db):
         if row["key"] == key:
             return row
@@ -33,4 +37,9 @@ def set_setting(
 ):
     value = settings_service.set_value(db, key, payload.value, user.id)
     row = db.get(SystemSetting, key)
-    return row or {"key": key, "value": value, "description": None, "updated_by": user.id}
+    return row or {
+        "key": key,
+        "value": value,
+        "description": None,
+        "updated_by": user.id,
+    }

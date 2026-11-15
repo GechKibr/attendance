@@ -3,13 +3,26 @@ from decimal import Decimal
 
 from pydantic import Field, model_validator
 
-from app.schemas.common import Id, InputModel, Note500, OutputModel, Reason1000, UpdateModel, text
 from app.models.enums import LeaveStatus
+from app.schemas.common import (
+    Id,
+    InputModel,
+    Note500,
+    OutputModel,
+    Reason1000,
+    UpdateModel,
+    text,
+)
 
 __all__ = [
-    "LeaveTypeCreate", "LeaveTypeUpdate", "LeaveTypeOut",
-    "LeaveRequestCreate", "LeaveRequestUpdate", "LeaveRequestReview",
-    "LeaveRequestOut", "LeaveBalanceOut",
+    "LeaveBalanceOut",
+    "LeaveRequestCreate",
+    "LeaveRequestOut",
+    "LeaveRequestReview",
+    "LeaveRequestUpdate",
+    "LeaveTypeCreate",
+    "LeaveTypeOut",
+    "LeaveTypeUpdate",
 ]
 
 
@@ -24,7 +37,9 @@ class LeaveTypeCreate(InputModel):
 
 
 class LeaveTypeUpdate(UpdateModel):
-    non_nullable = frozenset({"code", "name", "is_paid", "is_hourly", "requires_approval", "active"})
+    non_nullable = frozenset(
+        {"code", "name", "is_paid", "is_hourly", "requires_approval", "active"}
+    )
     code: text(1, 20, r"^[A-Za-z][A-Za-z0-9_-]*$") | None = None
     name: text(1, 100) | None = None
     is_paid: bool | None = None
@@ -85,7 +100,9 @@ class LeaveRequestReview(InputModel):
     @model_validator(mode="after")
     def _note_on_rejection(self):
         if not self.approved and self.decision_note is None:
-            raise ValueError("decision_note is required when rejecting a leave request.")
+            raise ValueError(
+                "decision_note is required when rejecting a leave request."
+            )
         return self
 
 

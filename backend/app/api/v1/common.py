@@ -1,6 +1,5 @@
 from collections.abc import Callable
 from functools import wraps
-from typing import TypeVar
 
 from fastapi import HTTPException, status
 
@@ -9,11 +8,10 @@ from app.services.enrollment_service import EnrollmentError
 from app.services.leave_service import LeaveError
 from app.services.settings_service import SettingError
 
-T = TypeVar("T")
 
-
-def service_errors(function: Callable[..., T]) -> Callable[..., T]:
+def service_errors[T](function: Callable[..., T]) -> Callable[..., T]:
     """Translate domain validation failures into stable HTTP 400 responses."""
+
     @wraps(function)
     def wrapped(*args, **kwargs):
         try:

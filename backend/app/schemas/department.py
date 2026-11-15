@@ -2,7 +2,7 @@ from datetime import datetime
 
 from app.schemas.common import InputModel, OutputModel, UpdateModel, optional_text, text
 
-__all__ = ["DepartmentCreate", "DepartmentUpdate", "DepartmentOut", "Department"]
+__all__ = ["Department", "DepartmentCreate", "DepartmentOut", "DepartmentUpdate"]
 
 
 class DepartmentCreate(InputModel):

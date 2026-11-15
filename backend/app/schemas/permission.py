@@ -9,6 +9,7 @@ _ID = r"^[a-z][a-z0-9_]*$"
 
 class PermissionCreate(InputModel):
     """A permission is identified by resource + action (unique together), e.g. attendance:read."""
+
     resource: text(2, 100, _ID)
     action: text(2, 50, _ID)
     description: optional_text(255)

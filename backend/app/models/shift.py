@@ -15,10 +15,14 @@ class Shift(TimestampMixin, Base):
     name: Mapped[str] = mapped_column(String(100), unique=True, nullable=False)
     start_time: Mapped[time] = mapped_column(Time, nullable=False)
     end_time: Mapped[time] = mapped_column(Time, nullable=False)
-    grace_minutes: Mapped[int] = mapped_column(Integer, default=15, server_default="15", nullable=False)
+    grace_minutes: Mapped[int] = mapped_column(
+        Integer, default=15, server_default="15", nullable=False
+    )
     # minimum worked minutes to count as a full day (below this -> half_day)
     min_full_day_minutes: Mapped[int | None] = mapped_column(Integer)
-    break_minutes: Mapped[int] = mapped_column(Integer, default=0, server_default="0", nullable=False)
+    break_minutes: Mapped[int] = mapped_column(
+        Integer, default=0, server_default="0", nullable=False
+    )
 
     # Monday=0 ... Sunday=6
     working_days: Mapped[list[int]] = mapped_column(
@@ -27,7 +31,9 @@ class Shift(TimestampMixin, Base):
         server_default="{0,1,2,3,4}",
         nullable=False,
     )
-    active: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true", nullable=False)
+    active: Mapped[bool] = mapped_column(
+        Boolean, default=True, server_default="true", nullable=False
+    )
 
     assignments: Mapped[list["EmployeeShift"]] = relationship(back_populates="shift")
 

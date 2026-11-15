@@ -1,4 +1,5 @@
 """Tests for app/core + services/auth_service using SQLite and a tiny FastAPI app."""
+
 import os
 
 os.environ.update(
@@ -33,14 +34,26 @@ from app.core.database import Base
 from app.models import AuthSession, Department, Device, Employee, Permission, Role, User  # noqa
 from app.services import auth_service as auth
 
-TABLES = ["departments", "positions", "employees", "users", "roles", "permissions",
-          "user_roles", "role_permissions", "auth_sessions", "devices"]
+TABLES = [
+    "departments",
+    "positions",
+    "employees",
+    "users",
+    "roles",
+    "permissions",
+    "user_roles",
+    "role_permissions",
+    "auth_sessions",
+    "devices",
+]
 PW = "Correct-Horse-9"
 
 
 @pytest.fixture()
 def db():
-    engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    engine = create_engine(
+        "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
+    )
     Base.metadata.create_all(engine, tables=[Base.metadata.tables[t] for t in TABLES])
     with Session(engine, expire_on_commit=False) as s:
         yield s
@@ -86,8 +99,12 @@ def client(db):
 
 
 def make_user(db, username="alice", superuser=False, active=True, perms=(), role="hr"):
-    u = User(username=username, password_hash=security.hash_password(PW),
-             is_superuser=superuser, active=active)
+    u = User(
+        username=username,
+        password_hash=security.hash_password(PW),
+        is_superuser=superuser,
+        active=active,
+    )
     if perms:
         r = Role(name=role)
         r.permissions = [Permission(resource=a, action=b) for a, b in perms]
@@ -164,7 +181,10 @@ def test_login_and_me(client, db):
     token = r.json()["token"]
     assert client.get("/me", headers=bearer(token)).json() == {"username": "alice"}
     stored = db.query(AuthSession).one()
-    assert stored.token_hash == security.hash_token(token) and token not in stored.token_hash
+    assert (
+        stored.token_hash == security.hash_token(token)
+        and token not in stored.token_hash
+    )
     assert stored.last_used_at is not None
 
 
@@ -183,7 +203,7 @@ def test_lockout_after_failures(client, db):
     make_user(db)
     for _ in range(3):
         assert login(client, password="wrong-wrong-1").status_code == 401
-    assert login(client).status_code == 423          # right password, but locked
+    assert login(client).status_code == 423  # right password, but locked
     u = db.query(User).one()
     u.locked_until = utcnow() - timedelta(seconds=1)  # lock expires
     db.commit()
@@ -247,10 +267,15 @@ def test_device_key_auth(client, db):
     db.add(dev)
     db.commit()
     assert client.get("/kiosk").status_code == 401
-    assert client.get("/kiosk", headers={deps.DEVICE_KEY_HEADER: "dk_wrong"}).status_code == 401
+    assert (
+        client.get("/kiosk", headers={deps.DEVICE_KEY_HEADER: "dk_wrong"}).status_code
+        == 401
+    )
     r = client.get("/kiosk", headers={deps.DEVICE_KEY_HEADER: key})
     assert r.status_code == 200 and r.json() == {"device": "Front door"}
     assert db.get(Device, dev.id).last_seen_at is not None
     dev.active = False
     db.commit()
-    assert client.get("/kiosk", headers={deps.DEVICE_KEY_HEADER: key}).status_code == 401
+    assert (
+        client.get("/kiosk", headers={deps.DEVICE_KEY_HEADER: key}).status_code == 401
+    )

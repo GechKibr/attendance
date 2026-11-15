@@ -1,15 +1,27 @@
 from datetime import date, datetime
 
 from fastapi import Form
-from pydantic import EmailStr, Field, model_validator
+from pydantic import EmailStr, model_validator
 
-from app.schemas.common import Id, InputModel, OutputModel, PersonName, Phone, UpdateModel, text
+from app.schemas.common import (
+    Id,
+    InputModel,
+    OutputModel,
+    PersonName,
+    Phone,
+    UpdateModel,
+    text,
+)
 from app.schemas.department import DepartmentOut
 from app.schemas.position import PositionOut
 
 __all__ = [
-    "EmployeeCreate", "EmployeeUpdate", "EmployeeOut", "EmployeeResponse",
-    "EmployeeBrief", "Employee",
+    "Employee",
+    "EmployeeBrief",
+    "EmployeeCreate",
+    "EmployeeOut",
+    "EmployeeResponse",
+    "EmployeeUpdate",
 ]
 
 EmployeeCode = text(1, 30, r"^[A-Za-z0-9][A-Za-z0-9_-]*$")
@@ -48,15 +60,23 @@ class EmployeeCreate(InputModel):
         terminated_on: date | None = Form(None),
     ) -> "EmployeeCreate":
         return cls(
-            employee_code=employee_code, first_name=first_name, last_name=last_name,
-            email=email, phone=phone, department_id=department_id,
-            position_id=position_id, active=active, hired_on=hired_on,
+            employee_code=employee_code,
+            first_name=first_name,
+            last_name=last_name,
+            email=email,
+            phone=phone,
+            department_id=department_id,
+            position_id=position_id,
+            active=active,
+            hired_on=hired_on,
             terminated_on=terminated_on,
         )
 
 
 class EmployeeUpdate(UpdateModel):
-    non_nullable = frozenset({"employee_code", "first_name", "last_name", "email", "department_id", "active"})
+    non_nullable = frozenset(
+        {"employee_code", "first_name", "last_name", "email", "department_id", "active"}
+    )
     employee_code: EmployeeCode | None = None
     first_name: PersonName | None = None
     last_name: PersonName | None = None

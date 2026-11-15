@@ -1,12 +1,13 @@
 """Shared model helpers. The naming convention lives in app.core.database (re-exported here)."""
+
 import enum
 from datetime import datetime
 
-from sqlalchemy import DateTime, Enum as SAEnum, func
+from sqlalchemy import DateTime, func
+from sqlalchemy import Enum as SAEnum
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import NAMING_CONVENTION  # noqa: F401  (re-export)
-
 
 
 class TimestampMixin:

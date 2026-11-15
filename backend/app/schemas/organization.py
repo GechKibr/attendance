@@ -1,11 +1,8 @@
 from datetime import date
-from datetime import datetime
-
-from pydantic import Field
 
 from app.schemas.common import InputModel, OutputModel, UpdateModel, text
 
-__all__ = ["HolidayCreate", "HolidayUpdate", "HolidayOut", "Holiday"]
+__all__ = ["Holiday", "HolidayCreate", "HolidayOut", "HolidayUpdate"]
 
 
 class HolidayCreate(InputModel):

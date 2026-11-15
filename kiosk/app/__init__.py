@@ -1,0 +1,1 @@
+"""Attendance kiosk application package."""

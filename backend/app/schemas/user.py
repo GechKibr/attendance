@@ -1,11 +1,19 @@
 from datetime import datetime
 
-from pydantic import model_validator
+from pydantic import Field, model_validator
 
-from app.schemas.common import (IdList, Id, InputModel, NewPassword, OutputModel, UpdateModel, text)
+from app.schemas.common import (
+    Id,
+    IdList,
+    InputModel,
+    NewPassword,
+    OutputModel,
+    UpdateModel,
+    text,
+)
 from app.schemas.role import RoleBrief
 
-__all__ = ["UserCreate", "UserUpdate", "UserOut", "UserBrief"]
+__all__ = ["UserBrief", "UserCreate", "UserOut", "UserUpdate"]
 
 Username = text(3, 100, r"^[A-Za-z0-9][A-Za-z0-9._@-]*$")
 
@@ -18,10 +26,10 @@ def _password_must_not_contain_username(username: str, password) -> None:
 class UserCreate(InputModel):
     username: Username
     password: NewPassword
-    employee_id: Id | None = None            # one user per employee (unique in the database)
-    role_ids: IdList = []
+    employee_id: Id | None = None  # one user per employee (unique in the database)
+    role_ids: IdList = Field(default_factory=list)
     active: bool = True
-    is_superuser: bool = False               # only a superuser may set this - enforced in the API
+    is_superuser: bool = False  # only a superuser may set this - enforced in the API
     must_change_password: bool = True
 
     @model_validator(mode="after")
@@ -32,8 +40,11 @@ class UserCreate(InputModel):
 
 class UserUpdate(UpdateModel):
     """Passwords are changed through schemas.auth (ChangePasswordRequest / AdminPasswordReset)."""
-    non_nullable = frozenset({"active", "is_superuser", "role_ids", "must_change_password"})
-    employee_id: Id | None = None            # null unlinks the employee
+
+    non_nullable = frozenset(
+        {"active", "is_superuser", "role_ids", "must_change_password"}
+    )
+    employee_id: Id | None = None  # null unlinks the employee
     role_ids: IdList | None = None
     active: bool | None = None
     is_superuser: bool | None = None
@@ -55,7 +66,7 @@ class UserOut(OutputModel):
     last_login_at: datetime | None
     created_at: datetime
     updated_at: datetime
-    roles: list[RoleBrief] = []
+    roles: list[RoleBrief] = Field(default_factory=list)
 
 
 User = UserOut

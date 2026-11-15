@@ -2,11 +2,16 @@ from datetime import datetime
 
 from pydantic import Field
 
-from app.schemas.common import Id, InputModel, OutputModel, UpdateModel, optional_text, text
+from app.schemas.common import InputModel, OutputModel, UpdateModel, optional_text, text
 
 __all__ = [
-    "DeviceCreate", "DeviceUpdate", "DeviceOut", "DeviceCreatedOut",
-    "DeviceHeartbeatRequest", "DeviceHeartbeatOut", "Device",
+    "Device",
+    "DeviceCreate",
+    "DeviceCreatedOut",
+    "DeviceHeartbeatOut",
+    "DeviceHeartbeatRequest",
+    "DeviceOut",
+    "DeviceUpdate",
 ]
 
 

@@ -1,4 +1,5 @@
 """Shared test setup: SQLite instead of PostgreSQL (PG-only constructs are neutralized below)."""
+
 import os
 
 os.environ.update(
@@ -7,7 +8,7 @@ os.environ.update(
     ENVIRONMENT="testing",
     MAX_FAILED_LOGINS="3",
     SESSION_TOUCH_SECONDS="0",
-    TIMEZONE="Africa/Addis_Ababa",   # UTC+3 - exercises the local-time logic
+    TIMEZONE="Africa/Addis_Ababa",  # UTC+3 - exercises the local-time logic
 )
 
 import pytest
@@ -33,16 +34,20 @@ from app.services.face_matcher import matcher  # noqa: E402
 Shift.__table__.c.working_days.type = JSON()
 for _t in Base.metadata.tables.values():
     for _c in list(_t.constraints):
-        if isinstance(_c, ExcludeConstraint) or (isinstance(_c, CheckConstraint) and "cardinality" in str(_c.sqltext)):
+        if isinstance(_c, ExcludeConstraint) or (
+            isinstance(_c, CheckConstraint) and "cardinality" in str(_c.sqltext)
+        ):
             _t.constraints.discard(_c)
 
 
 @pytest.fixture()
 def db():
-    engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    engine = create_engine(
+        "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
+    )
     Base.metadata.create_all(engine)
     with Session(engine, expire_on_commit=False) as session:
         settings_service.clear_cache()
-        matcher.load(session)                       # empty matrix
+        matcher.load(session)  # empty matrix
         recognition_service.set_liveness_checker(None)
         yield session

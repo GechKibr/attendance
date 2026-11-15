@@ -7,6 +7,7 @@ from app.models.associations import role_permissions
 
 class Permission(Base):
     """Identified by resource + action, e.g. attendance:read, face:delete."""
+
     __tablename__ = "permissions"
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -14,7 +15,9 @@ class Permission(Base):
     action: Mapped[str] = mapped_column(String(50), nullable=False)
     description: Mapped[str | None] = mapped_column(String(255))
 
-    roles: Mapped[list["Role"]] = relationship(secondary=role_permissions, back_populates="permissions")
+    roles: Mapped[list["Role"]] = relationship(
+        secondary=role_permissions, back_populates="permissions"
+    )
 
     __table_args__ = (UniqueConstraint("resource", "action", name="resource_action"),)
 

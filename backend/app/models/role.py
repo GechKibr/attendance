@@ -11,9 +11,13 @@ class Role(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(50), unique=True, nullable=False)
     description: Mapped[str | None] = mapped_column(String(255))
-    is_system: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false", nullable=False)
+    is_system: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default="false", nullable=False
+    )
 
-    users: Mapped[list["User"]] = relationship(secondary=user_roles, back_populates="roles")
+    users: Mapped[list["User"]] = relationship(
+        secondary=user_roles, back_populates="roles"
+    )
     permissions: Mapped[list["Permission"]] = relationship(
         secondary=role_permissions, back_populates="roles"
     )

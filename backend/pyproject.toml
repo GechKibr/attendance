@@ -24,5 +24,13 @@ dependencies = [
 [dependency-groups]
 dev = [
     "debugpy>=1.8.22",
+    "httpx>=0.28.1",
     "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "ruff>=0.17.5",
 ]
+
+[tool.ruff.lint.per-file-ignores]
+"app/api/v1/*.py" = ["B008"]
+"app/models/*.py" = ["F821"]
+"app/schemas/employee.py" = ["B008"]

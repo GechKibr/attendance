@@ -8,20 +8,24 @@ i.e. box, then landmarks: right eye, left eye, nose tip, right mouth corner, lef
 All thresholds below are STARTING values. Verify them with your own camera: look at the
 `quality_score` / `blur_score` columns of scan_logs and adjust.
 """
+
 from dataclasses import dataclass, field
 
 import cv2
 import numpy as np
 
 # hard limits -> an "issue" is reported and the frame is not used
-MIN_FACE_WIDTH_PX = 80      # face box width in the ORIGINAL image
-MIN_BRIGHTNESS = 45         # mean gray level of the face crop (0-255)
+MIN_FACE_WIDTH_PX = 80  # face box width in the ORIGINAL image
+MIN_BRIGHTNESS = 45  # mean gray level of the face crop (0-255)
 MAX_BRIGHTNESS = 215
-MAX_ABS_YAW = 0.45          # beyond this the face is too turned for SFace
+MAX_ABS_YAW = 0.45  # beyond this the face is too turned for SFace
 
 # pose labels (image-space: "right" = nose displaced toward the right of the image)
 YAW_LABEL_THRESHOLD = 0.20
-PITCH_FRONT_RANGE = (0.45, 0.85)  # nose position between eye line (0) and mouth line (1)
+PITCH_FRONT_RANGE = (
+    0.45,
+    0.85,
+)  # nose position between eye line (0) and mouth line (1)
 PITCH_FRONT_CENTER = 0.65
 
 
@@ -42,7 +46,11 @@ def blur_score(face_region: np.ndarray) -> float:
 
 
 def brightness(face_region: np.ndarray) -> float:
-    gray = cv2.cvtColor(face_region, cv2.COLOR_BGR2GRAY) if face_region.ndim == 3 else face_region
+    gray = (
+        cv2.cvtColor(face_region, cv2.COLOR_BGR2GRAY)
+        if face_region.ndim == 3
+        else face_region
+    )
     return float(gray.mean())
 
 
@@ -55,7 +63,7 @@ def pose_from_landmarks(face: np.ndarray) -> tuple[float, float, str | None]:
     if len(face) < 14:
         return 0.0, PITCH_FRONT_CENTER, None
     rx, ry, lx, ly, nx, ny = (float(v) for v in face[4:10])
-    rmx, rmy, lmx, lmy = (float(v) for v in face[10:14])
+    _rmx, rmy, _lmx, lmy = (float(v) for v in face[10:14])
     inter_eye = lx - rx
     eye_mid_x, eye_mid_y = (rx + lx) / 2, (ry + ly) / 2
     mouth_mid_y = (rmy + lmy) / 2
@@ -79,7 +87,12 @@ def pose_from_landmarks(face: np.ndarray) -> tuple[float, float, str | None]:
     return yaw, pitch, label
 
 
-def assess(face: np.ndarray, face_region: np.ndarray, face_width_px: float, blur_threshold: float) -> QualityReport:
+def assess(
+    face: np.ndarray,
+    face_region: np.ndarray,
+    face_width_px: float,
+    blur_threshold: float,
+) -> QualityReport:
     """Combine detection confidence, size, sharpness and frontality into one 0-1 score."""
     det_score = float(face[14]) if len(face) > 14 else 0.0
     yaw, pitch, pose = pose_from_landmarks(face)
@@ -104,7 +117,19 @@ def assess(face: np.ndarray, face_region: np.ndarray, face_width_px: float, blur
     sharp = float(np.clip(blur / (2.0 * max(blur_threshold, 1e-6)), 0.0, 1.0))
     off = max(abs(yaw) / 0.5, abs(pitch - PITCH_FRONT_CENTER) / 0.4)
     frontal = 1.0 - float(np.clip(off, 0.0, 1.0))
-    score = 0.35 * float(np.clip(det_score, 0, 1)) + 0.25 * size + 0.25 * sharp + 0.15 * frontal
+    score = (
+        0.35 * float(np.clip(det_score, 0, 1))
+        + 0.25 * size
+        + 0.25 * sharp
+        + 0.15 * frontal
+    )
 
-    return QualityReport(round(score, 4), pose, round(yaw, 4), round(pitch, 4),
-                         round(blur, 2), round(bright, 1), issues)
+    return QualityReport(
+        round(score, 4),
+        pose,
+        round(yaw, 4),
+        round(pitch, 4),
+        round(blur, 2),
+        round(bright, 1),
+        issues,
+    )

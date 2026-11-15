@@ -14,7 +14,12 @@ def list_audit_logs(
     _: object = Depends(require_permission("audit", "read")),
 ):
     return audit_service.list_logs(
-        db, user_id=query.user_id, action=query.action,
-        entity_type=query.entity_type, since=query.since, until=query.until,
-        limit=query.size, offset=query.offset,
+        db,
+        user_id=query.user_id,
+        action=query.action,
+        entity_type=query.entity_type,
+        since=query.since,
+        until=query.until,
+        limit=query.size,
+        offset=query.offset,
     )

@@ -1,7 +1,19 @@
 from fastapi import APIRouter
 
-from app.api.v1 import auth, attendance, audit, access_control, devices, employees, enrollment
-from app.api.v1 import leave, notifications, reports, settings, shifts
+from app.api.v1 import (
+    access_control,
+    attendance,
+    audit,
+    auth,
+    devices,
+    employees,
+    enrollment,
+    leave,
+    notifications,
+    reports,
+    settings,
+    shifts,
+)
 
 router = APIRouter(prefix="/api/v1")
 router.include_router(auth.router)

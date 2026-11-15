@@ -1,11 +1,9 @@
 from datetime import datetime
 from typing import Any
 
-from pydantic import Field, model_validator
+from app.schemas.common import InputModel, OutputModel
 
-from app.schemas.common import InputModel, OutputModel, text
-
-__all__ = ["SettingUpdate", "SettingOut", "SettingDescriptionOut"]
+__all__ = ["SettingDescriptionOut", "SettingOut", "SettingUpdate"]
 
 
 class SettingUpdate(InputModel):

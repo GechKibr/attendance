@@ -1,8 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException
 
-from app.core.clock import utcnow
 from app.core.deps import CurrentUser, DbSession
-from app.models.notification import Notification
 from app.schemas.common import Message
 from app.schemas.notification import NotificationOut, NotificationQuery, UnreadCountOut
 from app.services import notification_service
@@ -11,7 +9,9 @@ router = APIRouter(prefix="/notifications", tags=["notifications"])
 
 
 @router.get("", response_model=list[NotificationOut])
-def list_notifications(user: CurrentUser, db: DbSession, query: NotificationQuery = Depends()):
+def list_notifications(
+    user: CurrentUser, db: DbSession, query: NotificationQuery = Depends()
+):
     return notification_service.list_for_user(
         db, user.id, query.unread_only, query.size, query.offset
     )

@@ -35,10 +35,14 @@ def daily_summary(
 ):
     result = report_service.daily_summary(db, work_date, department_id)
     return AttendanceSummaryOut(
-        start_date=work_date, end_date=work_date,
+        start_date=work_date,
+        end_date=work_date,
         total_records=result.get("total", 0),
-        by_status={key: value for key, value in result.items()
-                   if key not in {"total", "present"}},
+        by_status={
+            key: value
+            for key, value in result.items()
+            if key not in {"total", "present"}
+        },
         total_worked_minutes=0,
         total_late_minutes=0,
         total_overtime_minutes=0,
@@ -52,7 +56,9 @@ def employee_report(
     query: ReportQuery = Depends(),
     _: object = Depends(require_permission("report", "read")),
 ):
-    return report_service.employee_report(db, employee_id, query.start_date, query.end_date)
+    return report_service.employee_report(
+        db, employee_id, query.start_date, query.end_date
+    )
 
 
 @router.get("/monthly")
@@ -61,11 +67,15 @@ def monthly_report(
     query: MonthlyReportQuery = Depends(),
     _: object = Depends(require_permission("report", "read")),
 ):
-    return report_service.monthly_summary(db, query.year, query.month, query.department_id)
+    return report_service.monthly_summary(
+        db, query.year, query.month, query.department_id
+    )
 
 
 @router.get("/present-now", response_model=list[PresentEmployeeOut])
-def present_now(db: DbSession, _: object = Depends(require_permission("report", "read"))):
+def present_now(
+    db: DbSession, _: object = Depends(require_permission("report", "read"))
+):
     return [
         {
             "employee_id": row["employee_id"],
@@ -87,7 +97,8 @@ def scan_quality(
 ):
     result = report_service.scan_quality_report(db, since, until)
     return ScanQualityReportOut(
-        since=since, until=until or datetime.now(since.tzinfo),
+        since=since,
+        until=until or datetime.now(since.tzinfo),
         total_scans=result.get("total", 0),
         by_result=result.get("by_result", {}),
         average_score=result.get("success_scores", {}).get("avg"),

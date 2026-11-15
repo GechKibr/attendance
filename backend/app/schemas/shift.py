@@ -1,17 +1,27 @@
-from datetime import date, time, datetime
+from datetime import date, datetime, time
 
 from pydantic import Field, field_validator, model_validator
 
 from app.schemas.common import Id, InputModel, OutputModel, UpdateModel, text
 
 __all__ = [
-    "ShiftCreate", "ShiftUpdate", "ShiftOut", "ShiftResponse",
-    "EmployeeShiftCreate", "EmployeeShiftUpdate", "EmployeeShiftOut", "EmployeeShift",
+    "EmployeeShift",
+    "EmployeeShiftCreate",
+    "EmployeeShiftOut",
+    "EmployeeShiftUpdate",
+    "ShiftCreate",
+    "ShiftOut",
+    "ShiftResponse",
+    "ShiftUpdate",
 ]
 
 
 def _working_days(value: list[int]) -> list[int]:
-    if not value or len(value) != len(set(value)) or any(day not in range(7) for day in value):
+    if (
+        not value
+        or len(value) != len(set(value))
+        or any(day not in range(7) for day in value)
+    ):
         raise ValueError("working_days must contain unique values from 0 to 6.")
     return value
 
@@ -23,14 +33,26 @@ class ShiftCreate(InputModel):
     grace_minutes: int = Field(15, ge=0, le=1440)
     min_full_day_minutes: int | None = Field(None, ge=0, le=1440)
     break_minutes: int = Field(0, ge=0, le=1440)
-    working_days: list[int] = Field(default_factory=lambda: [0, 1, 2, 3, 4], max_length=7)
+    working_days: list[int] = Field(
+        default_factory=lambda: [0, 1, 2, 3, 4], max_length=7
+    )
     active: bool = True
 
     _validate_working_days = field_validator("working_days")(_working_days)
 
 
 class ShiftUpdate(UpdateModel):
-    non_nullable = frozenset({"name", "start_time", "end_time", "grace_minutes", "break_minutes", "working_days", "active"})
+    non_nullable = frozenset(
+        {
+            "name",
+            "start_time",
+            "end_time",
+            "grace_minutes",
+            "break_minutes",
+            "working_days",
+            "active",
+        }
+    )
     name: text(1, 100) | None = None
     start_time: time | None = None
     end_time: time | None = None

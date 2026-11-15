@@ -11,3 +11,7 @@ wheels/
 .env
 .vscode
 app/ml_models/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+../sublime/

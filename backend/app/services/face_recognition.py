@@ -8,11 +8,12 @@ This is your original FaceRecognitionService with these changes:
   * Images are size-limited and large ones are downscaled before detection.
 Models: backend/app/ml_models/{face_detection_yunet_2023mar,face_recognition_sface_2021dec}.onnx
 """
+
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from threading import RLock
-from typing import Sequence
 
 import cv2
 import numpy as np
@@ -20,9 +21,9 @@ import numpy as np
 from app.core.config import settings
 from app.services import face_quality as fq
 
-EMBEDDING_SIZE = 128          # SFace feature length
+EMBEDDING_SIZE = 128  # SFace feature length
 MAX_IMAGE_BYTES = 8 * 1024 * 1024
-MAX_IMAGE_SIDE = 1280         # larger images are downscaled before detection
+MAX_IMAGE_SIDE = 1280  # larger images are downscaled before detection
 YUNET_SCORE_THRESHOLD = 0.6
 YUNET_NMS_THRESHOLD = 0.3
 YUNET_TOP_K = 5000
@@ -31,6 +32,7 @@ YUNET_TOP_K = 5000
 @dataclass(eq=False)  # identity comparison: numpy arrays can't be compared with ==
 class Candidate:
     """One usable enrollment frame (input of enrollment_service.select_best_frames)."""
+
     embedding: np.ndarray
     quality: float
     pose: str | None = None
@@ -43,7 +45,7 @@ class FaceAnalysis:
     status: str
     embedding: np.ndarray | None = None
     face_count: int = 0
-    second_face_ratio: float = 0.0   # area(2nd largest face) / area(largest)
+    second_face_ratio: float = 0.0  # area(2nd largest face) / area(largest)
     det_score: float = 0.0
     quality: float = 0.0
     blur_score: float = 0.0
@@ -85,11 +87,16 @@ class FaceRecognitionService:
                 raise FileNotFoundError(f"SFace model not found: {recognizer_path}")
 
             self.detector = cv2.FaceDetectorYN.create(
-                model=str(detector_path), config="", input_size=(320, 320),
-                score_threshold=YUNET_SCORE_THRESHOLD, nms_threshold=YUNET_NMS_THRESHOLD,
+                model=str(detector_path),
+                config="",
+                input_size=(320, 320),
+                score_threshold=YUNET_SCORE_THRESHOLD,
+                nms_threshold=YUNET_NMS_THRESHOLD,
                 top_k=YUNET_TOP_K,
             )
-            self.recognizer = cv2.FaceRecognizerSF.create(model=str(recognizer_path), config="")
+            self.recognizer = cv2.FaceRecognizerSF.create(
+                model=str(recognizer_path), config=""
+            )
 
     def close(self) -> None:
         with self._lock:
@@ -120,7 +127,9 @@ class FaceRecognitionService:
         return np.ascontiguousarray(embedding / norm, dtype=np.float32)
 
     # ------------------------------------------------------------------ main pipeline
-    def analyze(self, image_bytes: bytes, *, require_single_face: bool = False) -> FaceAnalysis:
+    def analyze(
+        self, image_bytes: bytes, *, require_single_face: bool = False
+    ) -> FaceAnalysis:
         """Decode an image, find the largest face, assess quality and compute its embedding."""
         if not self.is_ready():
             return FaceAnalysis("model_not_ready")
@@ -135,7 +144,11 @@ class FaceRecognitionService:
         scale = 1.0
         if max(height, width) > MAX_IMAGE_SIDE:
             scale = MAX_IMAGE_SIDE / max(height, width)
-            img = cv2.resize(img, (round(width * scale), round(height * scale)), interpolation=cv2.INTER_AREA)
+            img = cv2.resize(
+                img,
+                (round(width * scale), round(height * scale)),
+                interpolation=cv2.INTER_AREA,
+            )
             height, width = img.shape[:2]
 
         # detector input size is mutable state, so the whole native section is serialized
@@ -151,7 +164,9 @@ class FaceRecognitionService:
 
             areas = sorted((float(f[2] * f[3]) for f in faces), reverse=True)
             second_ratio = (areas[1] / areas[0]) if count > 1 and areas[0] > 0 else 0.0
-            face = max(faces, key=lambda item: float(item[2] * item[3]))  # largest face, as before
+            face = max(
+                faces, key=lambda item: float(item[2] * item[3])
+            )  # largest face, as before
 
             x, y, fw, fh = (int(v) for v in face[:4])
             x1, y1 = max(x, 0), max(y, 0)
@@ -160,8 +175,12 @@ class FaceRecognitionService:
             if face_region.size == 0:
                 return FaceAnalysis("invalid_face_region", face_count=count)
 
-            report = fq.assess(face, face_region, face_width_px=fw / scale,
-                               blur_threshold=settings.blur_threshold)
+            report = fq.assess(
+                face,
+                face_region,
+                face_width_px=fw / scale,
+                blur_threshold=settings.blur_threshold,
+            )
 
             aligned = self.recognizer.alignCrop(img, face)
             if aligned is None or aligned.size == 0:
@@ -175,21 +194,33 @@ class FaceRecognitionService:
             return FaceAnalysis("invalid_embedding", face_count=count)
 
         return FaceAnalysis(
-            status="success", embedding=embedding, face_count=count, second_face_ratio=second_ratio,
-            det_score=float(face[14]) if len(face) > 14 else 0.0, quality=report.score,
-            blur_score=report.blur_score, face_width=fw / scale, pose=report.pose,
-            yaw=report.yaw, pitch=report.pitch, issues=list(report.issues),
+            status="success",
+            embedding=embedding,
+            face_count=count,
+            second_face_ratio=second_ratio,
+            det_score=float(face[14]) if len(face) > 14 else 0.0,
+            quality=report.score,
+            blur_score=report.blur_score,
+            face_width=fw / scale,
+            pose=report.pose,
+            yaw=report.yaw,
+            pitch=report.pitch,
+            issues=list(report.issues),
         )
 
     # ------------------------------------------------------------------ enrollment helper
-    def candidates_from_photos(self, photos: Sequence[bytes]) -> tuple[list[Candidate], dict[str, int]]:
+    def candidates_from_photos(
+        self, photos: Sequence[bytes]
+    ) -> tuple[list[Candidate], dict[str, int]]:
         """Analyze a capture burst. Returns (usable candidates, {reject_reason: count})."""
         candidates: list[Candidate] = []
         rejected: dict[str, int] = {}
         for photo in photos:
             result = self.analyze(photo, require_single_face=True)
             if result.ok:
-                candidates.append(Candidate(result.embedding, result.quality, result.pose))
+                candidates.append(
+                    Candidate(result.embedding, result.quality, result.pose)
+                )
             else:
                 reason = result.failure_reason or "unknown"
                 rejected[reason] = rejected.get(reason, 0) + 1

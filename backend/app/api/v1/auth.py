@@ -5,7 +5,12 @@ from sqlalchemy import select
 
 from app.core.clock import utcnow
 from app.core.deps import (
-    CurrentSession, CurrentUser, DbSession, get_client_ip, get_user_agent, require_superuser,
+    CurrentSession,
+    CurrentUser,
+    DbSession,
+    get_client_ip,
+    get_user_agent,
+    require_superuser,
 )
 from app.core.security import (
     generate_token,
@@ -33,8 +38,12 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 @router.post("/login", response_model=TokenOut)
 def login(payload: LoginRequest, request: Request, db: DbSession):
     user = db.scalar(select(User).where(User.username == payload.username))
-    if user is None or not verify_password(payload.password.get_secret_value(), user.password_hash):
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid username or password")
+    if user is None or not verify_password(
+        payload.password.get_secret_value(), user.password_hash
+    ):
+        raise HTTPException(
+            status.HTTP_401_UNAUTHORIZED, "Invalid username or password"
+        )
     if not user.active:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Account is disabled")
 
@@ -54,7 +63,8 @@ def login(payload: LoginRequest, request: Request, db: DbSession):
     db.commit()
     db.refresh(session)
     return TokenOut(
-        access_token=token, expires_at=session.expires_at,
+        access_token=token,
+        expires_at=session.expires_at,
         user=UserOut.model_validate(user),
     )
 
@@ -62,21 +72,27 @@ def login(payload: LoginRequest, request: Request, db: DbSession):
 @router.get("/me", response_model=MeOut)
 def me(user: CurrentUser):
     result = MeOut.model_validate(user)
-    result.permissions = sorted({
-        f"{permission.resource}:{permission.action}"
-        for role in user.roles for permission in role.permissions
-    })
+    result.permissions = sorted(
+        {
+            f"{permission.resource}:{permission.action}"
+            for role in user.roles
+            for permission in role.permissions
+        }
+    )
     return result
 
 
 @router.get("/sessions", response_model=list[SessionOut])
 def sessions(current: CurrentSession, db: DbSession):
     rows = db.scalars(
-        select(AuthSession).where(AuthSession.user_id == current.user_id)
+        select(AuthSession)
+        .where(AuthSession.user_id == current.user_id)
         .order_by(AuthSession.created_at.desc())
     ).all()
     return [
-        SessionOut.model_validate(row).model_copy(update={"is_current": row.id == current.id})
+        SessionOut.model_validate(row).model_copy(
+            update={"is_current": row.id == current.id}
+        )
         for row in rows
     ]
 
@@ -90,8 +106,11 @@ def logout(current: CurrentSession, db: DbSession):
 
 @router.delete("/sessions/{session_id}", response_model=Message)
 def revoke_session(session_id: int, user: CurrentUser, db: DbSession):
-    session = db.scalar(select(AuthSession).where(
-        AuthSession.id == session_id, AuthSession.user_id == user.id))
+    session = db.scalar(
+        select(AuthSession).where(
+            AuthSession.id == session_id, AuthSession.user_id == user.id
+        )
+    )
     if session is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Session not found")
     session.revoked_at = utcnow()
@@ -101,8 +120,12 @@ def revoke_session(session_id: int, user: CurrentUser, db: DbSession):
 
 @router.post("/password", response_model=Message)
 def change_password(payload: ChangePasswordRequest, user: CurrentUser, db: DbSession):
-    if not verify_password(payload.current_password.get_secret_value(), user.password_hash):
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Current password is incorrect")
+    if not verify_password(
+        payload.current_password.get_secret_value(), user.password_hash
+    ):
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST, "Current password is incorrect"
+        )
     user.password_hash = hash_password(payload.new_password.get_secret_value())
     user.must_change_password = False
     db.commit()
@@ -111,7 +134,9 @@ def change_password(payload: ChangePasswordRequest, user: CurrentUser, db: DbSes
 
 @router.post("/users/{user_id}/password", response_model=Message)
 def reset_password(
-    user_id: int, payload: AdminPasswordReset, db: DbSession,
+    user_id: int,
+    payload: AdminPasswordReset,
+    db: DbSession,
     _: User = Depends(require_superuser),
 ):
     user = db.get(User, user_id)

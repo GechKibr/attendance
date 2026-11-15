@@ -4,6 +4,7 @@ Tokens are random strings (not JWT). Only their HMAC-SHA256 hash is stored
 (auth_sessions.token_hash, devices.api_key_hash), so a database leak does not expose usable
 tokens, and sessions can be revoked server-side.
 """
+
 import hashlib
 import hmac
 import re
@@ -26,7 +27,9 @@ _PIN_RE = re.compile(r"^\d{4,8}$")
 def validate_password_strength(password: str) -> None:
     """Raise ValueError with a user-friendly message if the password is too weak."""
     if len(password) < MIN_PASSWORD_LENGTH:
-        raise ValueError(f"Password must be at least {MIN_PASSWORD_LENGTH} characters long.")
+        raise ValueError(
+            f"Password must be at least {MIN_PASSWORD_LENGTH} characters long."
+        )
     if password.isdigit() or password.isalpha():
         raise ValueError("Password must mix letters with digits or symbols.")
     if len(set(password)) < 5:
@@ -40,7 +43,10 @@ def hash_password(password: str) -> str:
 def verify_password(password: str, password_hash: str) -> bool:
     try:
         return _hasher.verify(password_hash, password)
-    except (VerificationError, InvalidHashError):  # VerifyMismatchError is a VerificationError
+    except (
+        VerificationError,
+        InvalidHashError,
+    ):  # VerifyMismatchError is a VerificationError
         return False
 
 
@@ -57,7 +63,9 @@ def validate_pin(pin: str) -> None:
 
 def hash_pin(pin: str) -> str:
     validate_pin(pin)
-    return _hasher.hash(pin)  # short secret: ALSO rate-limit PIN attempts in the API layer
+    return _hasher.hash(
+        pin
+    )  # short secret: ALSO rate-limit PIN attempts in the API layer
 
 
 def verify_pin(pin: str, pin_hash: str | None) -> bool:
@@ -80,7 +88,9 @@ def generate_device_api_key() -> str:
 
 def hash_token(token: str) -> str:
     """Deterministic keyed hash (64 hex chars) so the database can look tokens up by hash."""
-    return hmac.new(settings.secret_key.encode(), token.encode(), hashlib.sha256).hexdigest()
+    return hmac.new(
+        settings.secret_key.encode(), token.encode(), hashlib.sha256
+    ).hexdigest()
 
 
 def tokens_match(token: str, token_hash: str) -> bool:

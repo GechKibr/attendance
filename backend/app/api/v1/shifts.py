@@ -18,26 +18,36 @@ router = APIRouter(prefix="/scheduling", tags=["shifts"])
 
 
 @router.get("/shifts", response_model=list[ShiftOut])
-def list_shifts(db: DbSession, _: object = Depends(require_permission("shift", "read"))):
+def list_shifts(
+    db: DbSession, _: object = Depends(require_permission("shift", "read"))
+):
     return db.scalars(select(Shift).order_by(Shift.name)).all()
 
 
 @router.post("/shifts", response_model=ShiftOut, status_code=status.HTTP_201_CREATED)
-def create_shift(payload: ShiftCreate, db: DbSession, _: object = Depends(require_permission("shift", "write"))):
+def create_shift(
+    payload: ShiftCreate,
+    db: DbSession,
+    _: object = Depends(require_permission("shift", "write")),
+):
     row = Shift(**payload.model_dump())
     db.add(row)
     try:
         db.commit()
     except Exception as exc:
         db.rollback()
-        raise HTTPException(status.HTTP_409_CONFLICT, "Shift name already exists.") from exc
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, "Shift name already exists."
+        ) from exc
     db.refresh(row)
     return row
 
 
 @router.patch("/shifts/{shift_id}", response_model=ShiftOut)
 def update_shift(
-    shift_id: int, payload: ShiftUpdate, db: DbSession,
+    shift_id: int,
+    payload: ShiftUpdate,
+    db: DbSession,
     _: object = Depends(require_permission("shift", "write")),
 ):
     row = db.get(Shift, shift_id)
@@ -51,7 +61,8 @@ def update_shift(
 
 @router.get("/assignments", response_model=list[EmployeeShiftOut])
 def list_assignments(
-    db: DbSession, employee_id: int | None = None,
+    db: DbSession,
+    employee_id: int | None = None,
     _: object = Depends(require_permission("shift", "read")),
 ):
     stmt = select(EmployeeShift).order_by(EmployeeShift.from_date.desc())
@@ -60,9 +71,12 @@ def list_assignments(
     return db.scalars(stmt).all()
 
 
-@router.post("/assignments", response_model=EmployeeShiftOut, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/assignments", response_model=EmployeeShiftOut, status_code=status.HTTP_201_CREATED
+)
 def create_assignment(
-    payload: EmployeeShiftCreate, db: DbSession,
+    payload: EmployeeShiftCreate,
+    db: DbSession,
     _: object = Depends(require_permission("shift", "write")),
 ):
     row = EmployeeShift(**payload.model_dump())
@@ -71,19 +85,27 @@ def create_assignment(
         db.commit()
     except Exception as exc:
         db.rollback()
-        raise HTTPException(status.HTTP_409_CONFLICT, "Shift assignment overlaps an existing assignment.") from exc
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            "Shift assignment overlaps an existing assignment.",
+        ) from exc
     db.refresh(row)
     return row
 
 
 @router.get("/holidays", response_model=list[HolidayOut])
-def list_holidays(db: DbSession, _: object = Depends(require_permission("shift", "read"))):
+def list_holidays(
+    db: DbSession, _: object = Depends(require_permission("shift", "read"))
+):
     return db.scalars(select(Holiday).order_by(Holiday.holiday_date)).all()
 
 
-@router.post("/holidays", response_model=HolidayOut, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/holidays", response_model=HolidayOut, status_code=status.HTTP_201_CREATED
+)
 def create_holiday(
-    payload: HolidayCreate, db: DbSession,
+    payload: HolidayCreate,
+    db: DbSession,
     _: object = Depends(require_permission("shift", "write")),
 ):
     row = Holiday(**payload.model_dump())
@@ -92,14 +114,18 @@ def create_holiday(
         db.commit()
     except Exception as exc:
         db.rollback()
-        raise HTTPException(status.HTTP_409_CONFLICT, "Holiday date already exists.") from exc
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, "Holiday date already exists."
+        ) from exc
     db.refresh(row)
     return row
 
 
 @router.patch("/holidays/{holiday_id}", response_model=HolidayOut)
 def update_holiday(
-    holiday_id: int, payload: HolidayUpdate, db: DbSession,
+    holiday_id: int,
+    payload: HolidayUpdate,
+    db: DbSession,
     _: object = Depends(require_permission("shift", "write")),
 ):
     row = db.get(Holiday, holiday_id)

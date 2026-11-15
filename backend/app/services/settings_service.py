@@ -1,12 +1,12 @@
-"""Runtime settings (system_settings table) with defaults from seed_data and a short cache.
+"""Runtime settings from the system_settings table with a short cache.
 
 Changes made through set_value() take effect immediately in this process; other worker
 processes pick them up within CACHE_TTL_SECONDS.
 """
+
 import threading
 import time
 from dataclasses import dataclass
-from zoneinfo import ZoneInfo
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -53,10 +53,10 @@ def clear_cache() -> None:
 
 def _refresh(db: Session) -> dict[str, object]:
     global _cache, _loaded_at
-    values = {k: v[0] for k, v in DEFAULT_SETTINGS.items()}
-    for row in db.scalars(select(SystemSetting)):
-        if row.key in DEFAULT_SETTINGS:
-            values[row.key] = row.value
+    values: dict[str, object] = {
+        row.key: row.value
+        for row in db.scalars(select(SystemSetting))
+    }
     with _lock:
         _cache, _loaded_at = values, time.monotonic()
     return values
@@ -73,16 +73,25 @@ def get_all(db: Session, force: bool = False) -> dict[str, object]:
 def get(db: Session, key: str):
     if key not in DEFAULT_SETTINGS:
         raise SettingError(f"Unknown setting: {key}")
-    return get_all(db)[key]
+    values = get_all(db)
+    if key not in values:
+        raise SettingError(f"Setting is not initialized: {key}")
+    return values[key]
 
 
 def describe(db: Session) -> list[dict]:
     """For the admin settings screen."""
-    values = get_all(db)
+    rows = db.scalars(select(SystemSetting).order_by(SystemSetting.key))
     return [
-        {"key": k, "value": values[k], "default": DEFAULT_SETTINGS[k][0],
-         "description": DEFAULT_SETTINGS[k][1], "range": RANGES.get(k)}
-        for k in sorted(DEFAULT_SETTINGS)
+        {
+            "key": row.key,
+            "value": row.value,
+            "default": DEFAULT_SETTINGS.get(row.key, (None, ""))[0],
+            "description": row.description
+            or DEFAULT_SETTINGS.get(row.key, (None, ""))[1],
+            "range": RANGES.get(row.key),
+        }
+        for row in rows
     ]
 
 
@@ -100,9 +109,8 @@ def _validate(key: str, value):
         if isinstance(value, bool) or not isinstance(value, (int, float)):
             raise SettingError(f"{key} must be a number")
         value = float(value)
-    elif isinstance(default, str):
-        if not isinstance(value, str) or not value.strip():
-            raise SettingError(f"{key} must be a non-empty string")
+    elif isinstance(default, str) and (not isinstance(value, str) or not value.strip()):
+        raise SettingError(f"{key} must be a non-empty string")
     if key in RANGES and not isinstance(value, bool):
         lo, hi = RANGES[key]
         if not lo <= value <= hi:
@@ -110,22 +118,41 @@ def _validate(key: str, value):
     return value
 
 
-def set_value(db: Session, key: str, value, user_id: int | None = None, ip: str | None = None):
+def set_value(
+    db: Session, key: str, value, user_id: int | None = None, ip: str | None = None
+):
     value = _validate(key, value)
-    current = get_all(db, force=True)
+    persisted = get_all(db, force=True)
+    current = {
+        **{key: default for key, (default, _) in DEFAULT_SETTINGS.items()},
+        **persisted,
+    }
 
     if key.startswith("face.enroll_") and key.endswith("_templates"):
         merged = {**current, key: value}
-        if not merged["face.enroll_min_templates"] <= merged["face.enroll_target_templates"] <= merged["face.enroll_max_templates"]:
+        if (
+            not merged["face.enroll_min_templates"]
+            <= merged["face.enroll_target_templates"]
+            <= merged["face.enroll_max_templates"]
+        ):
             raise SettingError("Enrollment limits must satisfy min <= target <= max")
 
     row = db.get(SystemSetting, key)
-    old = current[key]
+    old = persisted.get(key)
     if row is None:
-        db.add(SystemSetting(key=key, value=value, description=DEFAULT_SETTINGS[key][1], updated_by=user_id))
+        db.add(
+            SystemSetting(
+                key=key,
+                value=value,
+                description=DEFAULT_SETTINGS[key][1],
+                updated_by=user_id,
+            )
+        )
     else:
         row.value, row.updated_by = value, user_id
-    audit_service.log(db, user_id, "settings.update", "setting", key, {"old": old, "new": value}, ip)
+    audit_service.log(
+        db, user_id, "settings.update", "setting", key, {"old": old, "new": value}, ip
+    )
     db.commit()
     _refresh(db)
     return value

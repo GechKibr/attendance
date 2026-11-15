@@ -3,10 +3,10 @@ from sqlalchemy import select
 
 from app.api.v1.common import service_errors
 from app.core.deps import CurrentUser, DbSession, require_permission
-from app.models.user import User
 from app.models.employee import Employee
 from app.models.enrollment_session import EnrollmentSession
 from app.models.face_template import FaceTemplate
+from app.models.user import User
 from app.schemas.enrollment import (
     ConsentCreate,
     ConsentOut,
@@ -19,14 +19,20 @@ from app.services import enrollment_service, recognition_service
 router = APIRouter(prefix="/enrollment", tags=["enrollment"])
 
 
-@router.post("/consents", response_model=ConsentOut, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/consents", response_model=ConsentOut, status_code=status.HTTP_201_CREATED
+)
 @service_errors
 def record_consent(payload: ConsentCreate, user: CurrentUser, db: DbSession):
     if db.get(Employee, payload.employee_id) is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Employee not found.")
     consent = enrollment_service.record_consent(
-        db, payload.employee_id, payload.policy_version, user.id,
-        payload.document_ref, payload.consent_type,
+        db,
+        payload.employee_id,
+        payload.policy_version,
+        user.id,
+        payload.document_ref,
+        payload.consent_type,
     )
     db.commit()
     return consent
@@ -41,7 +47,11 @@ def withdraw_consent(employee_id: int, user: CurrentUser, db: DbSession):
     return {"templates_deleted": deleted}
 
 
-@router.post("/sessions", response_model=EnrollmentSessionOut, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/sessions",
+    response_model=EnrollmentSessionOut,
+    status_code=status.HTTP_201_CREATED,
+)
 @service_errors
 def start_session(employee_id: int, user: CurrentUser, db: DbSession):
     session = enrollment_service.start_session(db, employee_id, user.id)

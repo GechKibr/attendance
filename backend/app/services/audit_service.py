@@ -1,4 +1,5 @@
 """Write and read the audit trail (who changed what)."""
+
 from datetime import datetime
 
 from sqlalchemy import select
@@ -54,5 +55,9 @@ def list_logs(
         stmt = stmt.where(AuditLog.created_at >= since)
     if until:
         stmt = stmt.where(AuditLog.created_at < until)
-    stmt = stmt.order_by(AuditLog.id.desc()).limit(min(max(limit, 1), 500)).offset(max(offset, 0))
+    stmt = (
+        stmt.order_by(AuditLog.id.desc())
+        .limit(min(max(limit, 1), 500))
+        .offset(max(offset, 0))
+    )
     return list(db.scalars(stmt))

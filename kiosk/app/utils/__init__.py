@@ -1,0 +1,1 @@
+"""Shared kiosk utilities."""

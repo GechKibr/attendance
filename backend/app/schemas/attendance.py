@@ -2,18 +2,39 @@ from datetime import date, datetime
 
 from pydantic import Field, model_validator
 
-from app.models.enums import CorrectionStatus, EventSource, EventType, RecordStatus, ScanResult
+from app.models.enums import (
+    CorrectionStatus,
+    EventSource,
+    EventType,
+    RecordStatus,
+    ScanResult,
+)
 from app.schemas.common import (
-    Base64Image, Id, IdempotencyKey, InputModel, Note500, OutputModel,
-    PageParams, Reason1000, check_date_range, not_in_future,
+    Base64Image,
+    Id,
+    IdempotencyKey,
+    InputModel,
+    Note500,
+    OutputModel,
+    PageParams,
+    Reason1000,
+    check_date_range,
+    not_in_future,
 )
 from app.schemas.employee import EmployeeBrief
 
 __all__ = [
-    "ScanRequest", "ScanResponse", "AttendanceEventOut", "AttendanceRecordOut",
-    "AttendanceResponse", "AttendanceDayResponse", "AttendanceQuery",
-    "AttendanceCorrectionCreate", "AttendanceCorrectionReview",
-    "AttendanceCorrectionOut", "ScanLogOut",
+    "AttendanceCorrectionCreate",
+    "AttendanceCorrectionOut",
+    "AttendanceCorrectionReview",
+    "AttendanceDayResponse",
+    "AttendanceEventOut",
+    "AttendanceQuery",
+    "AttendanceRecordOut",
+    "AttendanceResponse",
+    "ScanLogOut",
+    "ScanRequest",
+    "ScanResponse",
 ]
 
 
@@ -103,7 +124,10 @@ class AttendanceCorrectionCreate(InputModel):
     def _valid_values(self):
         if self.requested_check_in is None and self.requested_check_out is None:
             raise ValueError("Request a new check-in time, check-out time, or both.")
-        if self.requested_check_in and self.requested_check_out <= self.requested_check_in:
+        if (
+            self.requested_check_in
+            and self.requested_check_out <= self.requested_check_in
+        ):
             raise ValueError("requested_check_out must be after requested_check_in.")
         for value in (self.requested_check_in, self.requested_check_out):
             if value is not None:

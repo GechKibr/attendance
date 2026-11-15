@@ -9,11 +9,16 @@ from app.core.database import Base
 
 class Notification(Base):
     """In-app alerts: missed check-out, pending corrections, offline device, unknown-face spikes..."""
+
     __tablename__ = "notifications"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
-    type: Mapped[str] = mapped_column(String(50), nullable=False)  # e.g. "correction.pending"
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    type: Mapped[str] = mapped_column(
+        String(50), nullable=False
+    )  # e.g. "correction.pending"
     title: Mapped[str] = mapped_column(String(200), nullable=False)
     body: Mapped[str | None] = mapped_column(Text)
     data: Mapped[dict | None] = mapped_column(JSONB)  # e.g. {"record_id": 12}

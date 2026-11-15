@@ -15,8 +15,8 @@ from app.schemas.attendance import (
     AttendanceCorrectionOut,
     AttendanceCorrectionReview,
     AttendanceEventOut,
-    AttendanceRecordOut,
     AttendanceQuery,
+    AttendanceRecordOut,
     ScanRequest,
     ScanResponse,
 )
@@ -29,14 +29,21 @@ router = APIRouter(tags=["attendance"])
 @service_errors
 def kiosk_scan(payload: ScanRequest, device: CurrentDevice, db: DbSession):
     outcome = recognition_service.process_scan(
-        db, device, payload.frames, request_id=payload.request_id,
-        requested_action=payload.action, occurred_at=payload.occurred_at,
+        db,
+        device,
+        payload.frames,
+        request_id=payload.request_id,
+        requested_action=payload.action,
+        occurred_at=payload.occurred_at,
         client_event_id=payload.client_event_id,
     )
     return ScanResponse(
-        result=outcome.result, message=outcome.message,
+        result=outcome.result,
+        message=outcome.message,
         employee_id=outcome.employee.id if outcome.employee else None,
-        action=outcome.action, score=outcome.score, scan_log_id=outcome.scan_log_id,
+        action=outcome.action,
+        score=outcome.score,
+        scan_log_id=outcome.scan_log_id,
         event_id=outcome.event.id if outcome.event else None,
         record_id=outcome.record.id if outcome.record else None,
     )
@@ -51,14 +58,21 @@ def admin_scan(
 ):
     """Run a face scan from an authenticated administrator workstation."""
     outcome = recognition_service.process_scan(
-        db, None, payload.frames, request_id=payload.request_id,
-        requested_action=payload.action, occurred_at=payload.occurred_at,
+        db,
+        None,
+        payload.frames,
+        request_id=payload.request_id,
+        requested_action=payload.action,
+        occurred_at=payload.occurred_at,
         client_event_id=payload.client_event_id,
     )
     return ScanResponse(
-        result=outcome.result, message=outcome.message,
+        result=outcome.result,
+        message=outcome.message,
         employee_id=outcome.employee.id if outcome.employee else None,
-        action=outcome.action, score=outcome.score, scan_log_id=outcome.scan_log_id,
+        action=outcome.action,
+        score=outcome.score,
+        scan_log_id=outcome.scan_log_id,
         event_id=outcome.event.id if outcome.event else None,
         record_id=outcome.record.id if outcome.record else None,
     )
@@ -70,8 +84,10 @@ def list_records(
     query: AttendanceQuery = Depends(),
     _: object = Depends(require_permission("attendance", "read")),
 ):
-    stmt = select(AttendanceRecord).options(selectinload(AttendanceRecord.employee)).order_by(
-        AttendanceRecord.work_date.desc(), AttendanceRecord.id.desc()
+    stmt = (
+        select(AttendanceRecord)
+        .options(selectinload(AttendanceRecord.employee))
+        .order_by(AttendanceRecord.work_date.desc(), AttendanceRecord.id.desc())
     )
     if query.employee_id is not None:
         stmt = stmt.where(AttendanceRecord.employee_id == query.employee_id)
@@ -88,11 +104,13 @@ def list_records(
 def get_record(
     record_id: int,
     db: DbSession,
-    _: object = Depends(require_permission("attendance", "read")),
+    _: object = Depends(require_permission("attendance", "read_own")),
 ):
-    record = db.scalar(select(AttendanceRecord).options(
-        selectinload(AttendanceRecord.employee)
-    ).where(AttendanceRecord.id == record_id))
+    record = db.scalar(
+        select(AttendanceRecord)
+        .options(selectinload(AttendanceRecord.employee))
+        .where(AttendanceRecord.id == record_id)
+    )
     if record is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Attendance record not found.")
     return record
@@ -107,7 +125,11 @@ def list_events(
     limit: int = 100,
     _: object = Depends(require_permission("attendance", "read")),
 ):
-    stmt = select(AttendanceEvent).order_by(AttendanceEvent.occurred_at.desc()).limit(min(limit, 500))
+    stmt = (
+        select(AttendanceEvent)
+        .order_by(AttendanceEvent.occurred_at.desc())
+        .limit(min(limit, 500))
+    )
     if employee_id is not None:
         stmt = stmt.where(AttendanceEvent.employee_id == employee_id)
     if start is not None:
@@ -117,8 +139,11 @@ def list_events(
     return db.scalars(stmt).all()
 
 
-@router.post("/records/{record_id}/corrections", response_model=AttendanceCorrectionOut,
-             status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/records/{record_id}/corrections",
+    response_model=AttendanceCorrectionOut,
+    status_code=status.HTTP_201_CREATED,
+)
 @service_errors
 def request_correction(
     record_id: int,
@@ -128,8 +153,12 @@ def request_correction(
     _: object = Depends(require_permission("correction", "request")),
 ):
     return attendance_service.request_correction(
-        db, record_id, user.id, payload.reason,
-        payload.requested_check_in, payload.requested_check_out,
+        db,
+        record_id,
+        user.id,
+        payload.reason,
+        payload.requested_check_in,
+        payload.requested_check_out,
     )
 
 
@@ -138,17 +167,21 @@ def list_corrections(
     db: DbSession,
     status_filter: str | None = None,
     limit: int = 100,
-    _: object = Depends(require_permission("attendance", "read")),
+    _: object = Depends(require_permission("corrections", "read")),
 ):
-    stmt = select(AttendanceCorrection).order_by(
-        AttendanceCorrection.requested_at.desc()
-    ).limit(min(limit, 500))
+    stmt = (
+        select(AttendanceCorrection)
+        .order_by(AttendanceCorrection.requested_at.desc())
+        .limit(min(limit, 500))
+    )
     if status_filter:
         stmt = stmt.where(AttendanceCorrection.status == status_filter)
     return db.scalars(stmt).all()
 
 
-@router.post("/corrections/{correction_id}/review", response_model=AttendanceCorrectionOut)
+@router.post(
+    "/corrections/{correction_id}/review", response_model=AttendanceCorrectionOut
+)
 @service_errors
 def review_correction(
     correction_id: int,

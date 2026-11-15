@@ -23,13 +23,16 @@ router = APIRouter(prefix="/leave", tags=["leave"])
 
 
 @router.get("/types", response_model=list[LeaveTypeOut])
-def list_leave_types(db: DbSession, _: object = Depends(require_permission("leave", "request"))):
+def list_leave_types(
+    db: DbSession, _: object = Depends(require_permission("leave", "request"))
+):
     return db.scalars(select(LeaveType).order_by(LeaveType.name)).all()
 
 
 @router.post("/types", response_model=LeaveTypeOut, status_code=status.HTTP_201_CREATED)
 def create_leave_type(
-    payload: LeaveTypeCreate, db: DbSession,
+    payload: LeaveTypeCreate,
+    db: DbSession,
     _: object = Depends(require_permission("leave", "review")),
 ):
     row = LeaveType(**payload.model_dump())
@@ -38,14 +41,18 @@ def create_leave_type(
         db.commit()
     except Exception as exc:
         db.rollback()
-        raise HTTPException(status.HTTP_409_CONFLICT, "Leave type code or name already exists.") from exc
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, "Leave type code or name already exists."
+        ) from exc
     db.refresh(row)
     return row
 
 
 @router.patch("/types/{leave_type_id}", response_model=LeaveTypeOut)
 def update_leave_type(
-    leave_type_id: int, payload: LeaveTypeUpdate, db: DbSession,
+    leave_type_id: int,
+    payload: LeaveTypeUpdate,
+    db: DbSession,
     _: object = Depends(require_permission("leave", "review")),
 ):
     row = db.get(LeaveType, leave_type_id)
@@ -57,14 +64,22 @@ def update_leave_type(
     return row
 
 
-@router.post("/requests", response_model=LeaveRequestOut, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/requests", response_model=LeaveRequestOut, status_code=status.HTTP_201_CREATED
+)
 @service_errors
 def create_leave_request(payload: LeaveRequestCreate, user: CurrentUser, db: DbSession):
     return leave_service.create_request(
-        db, payload.employee_id, payload.leave_type_id, payload.start_date,
-        payload.end_date, user.id, payload.reason,
+        db,
+        payload.employee_id,
+        payload.leave_type_id,
+        payload.start_date,
+        payload.end_date,
+        user.id,
+        payload.reason,
         half_day=payload.days == Decimal("0.5"),
-        start_time=payload.start_time, end_time=payload.end_time,
+        start_time=payload.start_time,
+        end_time=payload.end_time,
     )
 
 
@@ -75,8 +90,10 @@ def list_leave_requests(
     status_filter: str | None = None,
     _: object = Depends(require_permission("leave", "request")),
 ):
-    stmt = select(LeaveRequest).options(selectinload(LeaveRequest.leave_type)).order_by(
-        LeaveRequest.created_at.desc()
+    stmt = (
+        select(LeaveRequest)
+        .options(selectinload(LeaveRequest.leave_type))
+        .order_by(LeaveRequest.created_at.desc())
     )
     if employee_id is not None:
         stmt = stmt.where(LeaveRequest.employee_id == employee_id)
@@ -87,12 +104,15 @@ def list_leave_requests(
 
 @router.get("/requests/{request_id}", response_model=LeaveRequestOut)
 def get_leave_request(
-    request_id: int, db: DbSession,
+    request_id: int,
+    db: DbSession,
     _: object = Depends(require_permission("leave", "request")),
 ):
-    row = db.scalar(select(LeaveRequest).options(
-        selectinload(LeaveRequest.leave_type)
-    ).where(LeaveRequest.id == request_id))
+    row = db.scalar(
+        select(LeaveRequest)
+        .options(selectinload(LeaveRequest.leave_type))
+        .where(LeaveRequest.id == request_id)
+    )
     if row is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Leave request not found.")
     return row
@@ -101,12 +121,17 @@ def get_leave_request(
 @router.post("/requests/{request_id}/review", response_model=LeaveRequestOut)
 @service_errors
 def review_leave_request(
-    request_id: int, payload: LeaveRequestReview, user: CurrentUser, db: DbSession,
+    request_id: int,
+    payload: LeaveRequestReview,
+    user: CurrentUser,
+    db: DbSession,
 ):
     row = db.get(LeaveRequest, request_id)
     if row is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Leave request not found.")
-    return leave_service.review_request(db, row, user.id, payload.approved, payload.decision_note)
+    return leave_service.review_request(
+        db, row, user.id, payload.approved, payload.decision_note
+    )
 
 
 @router.post("/requests/{request_id}/cancel", response_model=LeaveRequestOut)
@@ -129,7 +154,10 @@ def leave_balance(
 ):
     result = leave_service.leave_balance(db, employee_id, leave_type_id, year)
     return LeaveBalanceOut(
-        employee_id=employee_id, leave_type_id=leave_type_id, year=year,
-        allowance_days=result["allowance"], used_days=result["used"],
+        employee_id=employee_id,
+        leave_type_id=leave_type_id,
+        year=year,
+        allowance_days=result["allowance"],
+        used_days=result["used"],
         remaining_days=result["remaining"],
     )

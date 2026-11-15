@@ -1,0 +1,272 @@
+{
+	"auto_complete":
+	{
+		"selected_items":
+		[
+			[
+				"a",
+				"app_name"
+			],
+			[
+				"fast",
+				"FastAPI"
+			]
+		]
+	},
+	"buffers":
+	[
+	],
+	"build_system": "",
+	"build_system_choices":
+	[
+	],
+	"build_varint": "",
+	"command_palette":
+	{
+		"height": 0.0,
+		"last_filter": "",
+		"selected_items":
+		[
+			[
+				"deb",
+				"Debugger: Start"
+			],
+			[
+				"DE",
+				"Debugger: Continue"
+			],
+			[
+				"debu",
+				"Debugger: Add Configuration"
+			],
+			[
+				"de",
+				"Debugger: Start"
+			],
+			[
+				"",
+				"Debugger"
+			],
+			[
+				"package",
+				"Package Control: Install Package"
+			],
+			[
+				"ter",
+				"Open Terminal Here…"
+			]
+		],
+		"width": 0.0
+	},
+	"console":
+	{
+		"height": 0.0,
+		"history":
+		[
+		]
+	},
+	"distraction_free":
+	{
+		"menu_visible": true,
+		"show_minimap": false,
+		"show_open_files": false,
+		"show_tabs": false,
+		"side_bar_visible": false,
+		"status_bar_visible": false
+	},
+	"file_history":
+	[
+		"/home/ubuntu/attendance/.sublime/attendance.sublime-workspace",
+		"/home/ubuntu/attendance/.sublime/attendance.sublime-project",
+		"/home/ubuntu/.config/sublime-text/Packages/User/Debugger.sublime-settings",
+		"/home/ubuntu/.config/sublime-text/Packages/Debugger/Debugger.sublime-settings",
+		"/home/ubuntu/.config/sublime-text/Packages/Debugger/examples/python/python.sublime-project",
+		"/home/ubuntu/attendance/backend/.sublime-project",
+		"/home/ubuntu/attendance/frontend/src/pages/EmployeeModal.jsx",
+		"/home/ubuntu/attendance/frontend/.env.example",
+		"/home/ubuntu/attendance/frontend/src/pages/EnrollPage.jsx",
+		"/home/ubuntu/attendance/README.md",
+		"/home/ubuntu/attendance/backend/Face Attendance System Design by Phases.md",
+		"/home/ubuntu/attendance/backend/app/routers/routers.py",
+		"/home/ubuntu/attendance/backend/app/models/employee.py",
+		"/home/ubuntu/attendance/frontend/src/App.jsx",
+		"/home/ubuntu/attendance/backend/.env",
+		"/home/ubuntu/attendance/backend/app/core/config.py",
+		"/home/ubuntu/attendance/backend/app/app.py",
+		"/home/ubuntu/attendance/backend/.env.example",
+		"/home/ubuntu/attendance/backend/.gitignore",
+		"/home/ubuntu/attendance/backend/tests/test_enroll.py",
+		"/home/ubuntu/attendance/backend/app/services/face_recognition.py",
+		"/home/ubuntu/attendance/frontend/src/pages/EnrollPage.css",
+		"/home/ubuntu/Downloads/DVWA-master/compose.yml",
+		"/home/ubuntu/docs/alembic_latest/index.html",
+		"/home/ubuntu/attendance/backend/tutorials/viedo.py",
+		"/home/ubuntu/attendance/backend/tutorials/tut1.py",
+		"/home/ubuntu/docs/fastapi-master/docs_src/wsgi/tutorial001_py310.py",
+		"/home/ubuntu/docs/fastapi/fastapi.tiangolo.com/index.html",
+		"/home/ubuntu/attendance/backend/app/main.py",
+		"/home/ubuntu/attendance/backend/app/core/database.py",
+		"/home/ubuntu/attendance/backend/app/schema/schema.py"
+	],
+	"find":
+	{
+		"height": 38.0
+	},
+	"find_in_files":
+	{
+		"height": 0.0,
+		"where_history":
+		[
+		]
+	},
+	"find_state":
+	{
+		"case_sensitive": false,
+		"find_history":
+		[
+		],
+		"highlight": true,
+		"in_selection": false,
+		"preserve_case": false,
+		"regex": false,
+		"replace_history":
+		[
+		],
+		"reverse": false,
+		"scrollbar_highlights": true,
+		"show_context": true,
+		"use_buffer2": true,
+		"use_gitignore": true,
+		"whole_word": false,
+		"wrap": true
+	},
+	"groups":
+	[
+		{
+			"sheets":
+			[
+			]
+		}
+	],
+	"incremental_find":
+	{
+		"height": 26.0
+	},
+	"input":
+	{
+		"height": 38.0
+	},
+	"layout":
+	{
+		"cells":
+		[
+			[
+				0,
+				0,
+				1,
+				1
+			]
+		],
+		"cols":
+		[
+			0.0,
+			1.0
+		],
+		"rows":
+		[
+			0.0,
+			1.0
+		]
+	},
+	"menu_visible": true,
+	"output.Debugger":
+	{
+		"height": 456.0,
+		"history":
+		[
+		]
+	},
+	"output.Debugger Callstack":
+	{
+		"height": 456.0,
+		"history":
+		[
+		]
+	},
+	"output.LSP Log Panel":
+	{
+		"height": 0.0,
+		"history":
+		[
+		]
+	},
+	"output.SublimeLinter":
+	{
+		"height": 0.0,
+		"history":
+		[
+		]
+	},
+	"output.diagnostics":
+	{
+		"height": 0.0,
+		"history":
+		[
+		]
+	},
+	"output.find_results":
+	{
+		"height": 0.0,
+		"history":
+		[
+		]
+	},
+	"pinned_build_system": "",
+	"project": "attendance.sublime-workspace",
+	"replace":
+	{
+		"height": 48.0
+	},
+	"save_all_on_build": true,
+	"select_file":
+	{
+		"height": 0.0,
+		"last_filter": "",
+		"selected_items":
+		[
+		],
+		"width": 0.0
+	},
+	"select_project":
+	{
+		"height": 0.0,
+		"last_filter": "",
+		"selected_items":
+		[
+		],
+		"width": 0.0
+	},
+	"select_symbol":
+	{
+		"height": 0.0,
+		"last_filter": "",
+		"selected_items":
+		[
+		],
+		"width": 0.0
+	},
+	"selected_group": 0,
+	"settings":
+	{
+		"lsp_show_inlay_hints": false
+	},
+	"show_minimap": true,
+	"show_open_files": false,
+	"show_tabs": true,
+	"side_bar_visible": false,
+	"side_bar_width": 437.0,
+	"status_bar_visible": true,
+	"template_settings":
+	{
+	}
+}

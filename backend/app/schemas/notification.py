@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Any
 
-from app.schemas.common import InputModel, OutputModel, PageParams
+from app.schemas.common import OutputModel, PageParams
 
 __all__ = ["NotificationOut", "NotificationQuery", "UnreadCountOut"]
 

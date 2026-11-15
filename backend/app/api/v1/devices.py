@@ -19,13 +19,16 @@ router = APIRouter(prefix="/devices", tags=["devices"])
 
 
 @router.get("", response_model=list[DeviceOut])
-def list_devices(db: DbSession, _: object = Depends(require_permission("device", "manage"))):
+def list_devices(
+    db: DbSession, _: object = Depends(require_permission("device", "manage"))
+):
     return db.scalars(select(Device).order_by(Device.name)).all()
 
 
 @router.post("", response_model=DeviceCreatedOut, status_code=status.HTTP_201_CREATED)
 def create_device(
-    payload: DeviceCreate, db: DbSession,
+    payload: DeviceCreate,
+    db: DbSession,
     _: object = Depends(require_permission("device", "manage")),
 ):
     api_key = generate_device_api_key()
@@ -35,13 +38,19 @@ def create_device(
         db.commit()
     except Exception as exc:
         db.rollback()
-        raise HTTPException(status.HTTP_409_CONFLICT, "Device name already exists.") from exc
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, "Device name already exists."
+        ) from exc
     db.refresh(device)
     return {"device": device, "api_key": api_key}
 
 
 @router.get("/{device_id}", response_model=DeviceOut)
-def get_device(device_id: int, db: DbSession, _: object = Depends(require_permission("device", "manage"))):
+def get_device(
+    device_id: int,
+    db: DbSession,
+    _: object = Depends(require_permission("device", "manage")),
+):
     device = db.get(Device, device_id)
     if device is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Device not found.")
@@ -50,7 +59,9 @@ def get_device(device_id: int, db: DbSession, _: object = Depends(require_permis
 
 @router.patch("/{device_id}", response_model=DeviceOut)
 def update_device(
-    device_id: int, payload: DeviceUpdate, db: DbSession,
+    device_id: int,
+    payload: DeviceUpdate,
+    db: DbSession,
     _: object = Depends(require_permission("device", "manage")),
 ):
     device = db.get(Device, device_id)
@@ -90,6 +101,9 @@ def list_heartbeats(
 ):
     if db.get(Device, device_id) is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Device not found.")
-    return db.scalars(select(DeviceHeartbeat).where(
-        DeviceHeartbeat.device_id == device_id
-    ).order_by(DeviceHeartbeat.received_at.desc()).limit(min(limit, 500))).all()
+    return db.scalars(
+        select(DeviceHeartbeat)
+        .where(DeviceHeartbeat.device_id == device_id)
+        .order_by(DeviceHeartbeat.received_at.desc())
+        .limit(min(limit, 500))
+    ).all()

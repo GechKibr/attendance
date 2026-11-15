@@ -81,6 +81,14 @@ export const adminApi = {
   createPermission: (payload) => api.post('/admin/permissions', payload).then((r) => r.data),
 }
 
+export const devicesApi = {
+  list: () => api.get('/devices').then((r) => r.data),
+  get: (id) => api.get(`/devices/${id}`).then((r) => r.data),
+  create: (payload) => api.post('/devices', payload).then((r) => r.data),
+  update: (id, payload) => api.patch(`/devices/${id}`, payload).then((r) => r.data),
+  heartbeats: (id, limit = 100) => api.get(`/devices/${id}/heartbeats`, { params: { limit } }).then((r) => r.data),
+}
+
 export const workflowApi = {
   recordConsent: (payload) => api.post('/enrollment/consents', payload).then((r) => r.data),
   enrollmentSessions: (params) => api.get('/enrollment/sessions', { params }).then((r) => r.data),

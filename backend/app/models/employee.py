@@ -27,7 +27,9 @@ class Employee(TimestampMixin, Base):
         ForeignKey("positions.id", ondelete="SET NULL"), index=True
     )
 
-    active: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true", nullable=False)
+    active: Mapped[bool] = mapped_column(
+        Boolean, default=True, server_default="true", nullable=False
+    )
     hired_on: Mapped[date | None] = mapped_column(Date)
     terminated_on: Mapped[date | None] = mapped_column(Date)
 
@@ -48,8 +50,12 @@ class Employee(TimestampMixin, Base):
         back_populates="employee", cascade="all, delete-orphan", passive_deletes=True
     )
     # history tables: never cascade-delete; deactivate the employee instead
-    attendance_records: Mapped[list["AttendanceRecord"]] = relationship(back_populates="employee")
-    leave_requests: Mapped[list["LeaveRequest"]] = relationship(back_populates="employee")
+    attendance_records: Mapped[list["AttendanceRecord"]] = relationship(
+        back_populates="employee"
+    )
+    leave_requests: Mapped[list["LeaveRequest"]] = relationship(
+        back_populates="employee"
+    )
 
     __table_args__ = (
         Index("ix_employees_department_active", "department_id", "active"),
