@@ -13,6 +13,7 @@ from app.api.v1 import (
     reports,
     settings,
     shifts,
+    certificates,
 )
 
 router = APIRouter(prefix="/api/v1")
@@ -28,3 +29,4 @@ router.include_router(reports.router)
 router.include_router(notifications.router)
 router.include_router(settings.router)
 router.include_router(audit.router)
+router.include_router(certificates.router)

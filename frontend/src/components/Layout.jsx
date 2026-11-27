@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import {
-  Activity, Bell, BriefcaseBusiness, CalendarDays, Camera, ChevronLeft, ClipboardCheck, Clock3, FileBarChart,
+  Award,Activity, Bell, BriefcaseBusiness, CalendarDays, Camera, ChevronLeft, ClipboardCheck, Clock3, FileBarChart,
   KeyRound, LayoutDashboard, LogIn, LogOut, LogOut as LogOutIcon, Menu, Monitor, Moon, Settings, ShieldCheck, Sun, Users, X,
 } from 'lucide-react'
 import { useAuthStore } from '../store/authStore'
@@ -11,6 +11,7 @@ import { adminApi } from '../api/client'
 const navigation = [
   ['/', 'Dashboard', LayoutDashboard],
   ['/employees', 'Employees', Users],
+  ['/certificates', 'Certificates', Award],
   ['/enrollment', 'Face enrollment', Camera],
   ['/attendance', 'Attendance', ClipboardCheck],
   ['/kiosk', 'Kiosk', Monitor],

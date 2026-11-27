@@ -1,1 +1,0 @@
-"""Secure local credential storage."""

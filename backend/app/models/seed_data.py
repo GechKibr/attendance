@@ -53,8 +53,10 @@ DEFAULT_SETTINGS = {
 
 DEFAULT_PERMISSIONS = [
     ("employee", "read"),
-    ("employee", "write"),
-    ("employee", "delete"),
+    ("employee", "create"),
+    ("employee", "read_own"),
+    ("employee", "update"),
+    ("employee", "deactivate"),
     ("face", "enroll"),
     ("face", "review"),
     ("face", "delete"),
@@ -74,6 +76,12 @@ DEFAULT_PERMISSIONS = [
     ("settings", "write"),
     ("user", "manage"),
     ("audit", "read"),
+    ("position", "create"),
+    ("position", "update"),
+    ("position", "read"),
+    ("department", "read"),
+    ("department", "update"),
+    ("department", "create"),
 ]
 
 DEFAULT_ROLES = {

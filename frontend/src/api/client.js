@@ -24,8 +24,31 @@ api.interceptors.response.use(
   },
 )
 
+
+const FIELD_LABELS = {
+  employee_code: 'Employee code', first_name: 'First name', last_name: 'Last name', email: 'Email',
+  phone: 'Phone', sex: 'Sex', national_id: 'National ID', incoming_org: 'Incoming organization', department_id: 'Department', position_id: 'Position', hired_on: 'Hire date', terminated_on: 'Termination date',
+}
+
+function formatDetail(detail) {
+  if (typeof detail === 'string') return detail
+  if (Array.isArray(detail)) {
+    return detail.map((item) => {
+      const field = [...(item.loc || [])].reverse().find((part) => typeof part === 'string' && part !== 'body')
+      const label = FIELD_LABELS[field] || field
+      const message = String(item.msg || 'is invalid').replace(/^Value error, /, '')
+      return label ? `${label}: ${message}` : message
+    }).join(' · ')
+  }
+  if (detail && typeof detail === 'object') return detail.message || JSON.stringify(detail)
+  return ''
+}
+
 export const getErrorMessage = (error) =>
-  error?.response?.data?.detail || error?.response?.data?.message || error?.message || 'Something went wrong.'
+  formatDetail(error?.response?.data?.detail) || error?.response?.data?.message || error?.message || 'Something went wrong.'
+
+
+
 
 export const authApi = {
   login: (payload) => api.post('/auth/login', payload).then((r) => r.data),
@@ -41,6 +64,18 @@ export const employeesApi = {
   deactivate: (id) => api.post(`/employees/${id}/deactivate`).then((r) => r.data),
   departments: () => api.get('/departments').then((r) => r.data),
   positions: () => api.get('/positions').then((r) => r.data),
+  uploadPhoto: (id, file) => {
+    const form = new FormData()
+    form.append('photo', file)
+    return api.post(`/employees/${id}/profile-photo`, form).then((r) => r.data)
+  },
+  deletePhoto: (id) => api.delete(`/employees/${id}/profile-photo`),
+  // Photo bytes are protected; fetch with the auth header and return a blob URL.
+  // The URL in employee.profile_photo_url already points to the right endpoint —
+  // this helper fetches it and returns a local object URL for <img src>.
+  fetchPhoto: (apiPhotoUrl) =>
+    api.get(apiPhotoUrl.replace(/^.*\/api\/v1/, ''), { responseType: 'blob' })
+      .then((r) => URL.createObjectURL(r.data)),
 }
 
 export const attendanceApi = {
@@ -86,6 +121,7 @@ export const devicesApi = {
   get: (id) => api.get(`/devices/${id}`).then((r) => r.data),
   create: (payload) => api.post('/devices', payload).then((r) => r.data),
   update: (id, payload) => api.patch(`/devices/${id}`, payload).then((r) => r.data),
+  delete: (id) => api.delete(`/devices/${id}`),
   heartbeats: (id, limit = 100) => api.get(`/devices/${id}/heartbeats`, { params: { limit } }).then((r) => r.data),
 }
 
@@ -101,4 +137,47 @@ export const workflowApi = {
   submitEnrollment: (id) => api.post(`/enrollment/sessions/${id}/submit`).then((r) => r.data),
   reviewEnrollment: (id, payload) => api.post(`/enrollment/sessions/${id}/review`, payload).then((r) => r.data),
   templates: (params) => api.get('/enrollment/templates', { params }).then((r) => r.data),
+}
+
+
+
+
+export const schedulingApi = {
+  shifts: () => api.get('/scheduling/shifts').then((r) => r.data),
+  createShift: (payload) => api.post('/scheduling/shifts', payload).then((r) => r.data),
+  updateShift: (id, payload) => api.patch(`/scheduling/shifts/${id}`, payload).then((r) => r.data),
+  holidays: () => api.get('/scheduling/holidays').then((r) => r.data),
+  createHoliday: (payload) => api.post('/scheduling/holidays', payload).then((r) => r.data),
+  updateHoliday: (id, payload) => api.patch(`/scheduling/holidays/${id}`, payload).then((r) => r.data),
+  assignments: (params) => api.get('/scheduling/assignments', { params }).then((r) => r.data),
+  createAssignment: (payload) => api.post('/scheduling/assignments', payload).then((r) => r.data),
+}
+
+
+
+export const leaveApi = {
+  types: () => api.get('/leave/types').then((r) => r.data),
+  createType: (payload) => api.post('/leave/types', payload).then((r) => r.data),
+  updateType: (id, payload) => api.patch(`/leave/types/${id}`, payload).then((r) => r.data),
+  requests: (params) => api.get('/leave/requests', { params }).then((r) => r.data),
+  request: (id) => api.get(`/leave/requests/${id}`).then((r) => r.data),
+  createRequest: (payload) => api.post('/leave/requests', payload).then((r) => r.data),
+  review: (id, payload) => api.post(`/leave/requests/${id}/review`, payload).then((r) => r.data),
+  cancel: (id) => api.post(`/leave/requests/${id}/cancel`).then((r) => r.data),
+  balance: (params) => api.get('/leave/balance', { params }).then((r) => r.data),
+}
+
+
+export const certificatesApi = {
+  list: (params) => api.get('/certificates', { params }).then((r) => r.data),
+  create: (values, file) => {
+    const form = new FormData()
+    Object.entries(values).forEach(([key, value]) => { if (value !== '' && value != null) form.append(key, value) })
+    form.append('file', file)
+    return api.post('/certificates', form).then((r) => r.data)
+  },
+  update: (id, payload) => api.patch(`/certificates/${id}`, payload).then((r) => r.data),
+  remove: (id) => api.delete(`/certificates/${id}`),
+  // Files are protected, so fetch them with the auth header and hand the browser a blob
+  file: (id) => api.get(`/certificates/${id}/file`, { responseType: 'blob' }).then((r) => r.data),
 }

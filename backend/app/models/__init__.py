@@ -25,3 +25,4 @@ from app.models.scan_log import ScanLog  # noqa: F401
 from app.models.shift import Shift  # noqa: F401
 from app.models.system_setting import SystemSetting  # noqa: F401
 from app.models.user import User  # noqa: F401
+from app.models.certificate import Certificate

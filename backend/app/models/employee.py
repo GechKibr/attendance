@@ -4,7 +4,8 @@ from sqlalchemy import Boolean, CheckConstraint, Date, ForeignKey, Index, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
-from app.models.mixins import TimestampMixin
+from app.models.enums import Sex
+from app.models.mixins import TimestampMixin, str_enum
 
 
 class Employee(TimestampMixin, Base):
@@ -16,6 +17,16 @@ class Employee(TimestampMixin, Base):
     last_name: Mapped[str] = mapped_column(String(100), nullable=False)
     email: Mapped[str] = mapped_column(String(255), unique=True, nullable=False)
     phone: Mapped[str | None] = mapped_column(String(30))
+
+    # Profile photo — stores a path relative to storage_dir; never expose raw path to clients
+    profile_photo_path: Mapped[str | None] = mapped_column(String(500))
+
+    # personal / HR details
+    sex: Mapped[Sex | None] = mapped_column(str_enum(Sex, "sex"))
+    # government ID: sensitive personal data. Unique when present (several NULLs are allowed).
+    national_id: Mapped[str | None] = mapped_column(String(30), unique=True)
+    # organization the employee came from (transfer / secondment / previous employer)
+    incoming_org: Mapped[str | None] = mapped_column(String(200))
 
     # hashed PIN for the fallback check-in method (never store plain text)
     pin_hash: Mapped[str | None] = mapped_column(String(255))

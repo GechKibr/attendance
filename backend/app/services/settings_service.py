@@ -54,8 +54,7 @@ def clear_cache() -> None:
 def _refresh(db: Session) -> dict[str, object]:
     global _cache, _loaded_at
     values: dict[str, object] = {
-        row.key: row.value
-        for row in db.scalars(select(SystemSetting))
+        row.key: row.value for row in db.scalars(select(SystemSetting))
     }
     with _lock:
         _cache, _loaded_at = values, time.monotonic()

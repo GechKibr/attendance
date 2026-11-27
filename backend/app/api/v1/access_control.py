@@ -130,20 +130,20 @@ def list_permissions(db: DbSession, _: User = Depends(require_superuser)):
     ).all()
 
 
-@router.post(
-    "/permissions", response_model=PermissionOut, status_code=status.HTTP_201_CREATED
-)
-def create_permission(
-    payload: PermissionCreate, db: DbSession, _: User = Depends(require_superuser)
-):
-    permission = Permission(**payload.model_dump())
-    db.add(permission)
-    try:
-        db.commit()
-    except Exception as exc:
-        db.rollback()
-        raise HTTPException(
-            status.HTTP_409_CONFLICT, "Permission already exists."
-        ) from exc
-    db.refresh(permission)
-    return permission
+# @router.post(
+#     "/permissions", response_model=PermissionOut, status_code=status.HTTP_201_CREATED
+# )
+# def create_permission(
+#     payload: PermissionCreate, db: DbSession, _: User = Depends(require_superuser)
+# ):
+#     permission = Permission(**payload.model_dump())
+#     db.add(permission)
+#     try:
+#         db.commit()
+#     except Exception as exc:
+#         db.rollback()
+#         raise HTTPException(
+#             status.HTTP_409_CONFLICT, "Permission already exists."
+#         ) from exc
+#     db.refresh(permission)
+#     return permission

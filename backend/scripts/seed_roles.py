@@ -26,10 +26,7 @@ def get_permissions_data() -> Sequence[PermissionSeed]:
         (
             resource,
             action,
-            (
-                f"{action.replace('_', ' ').capitalize()} "
-                f"{resource.replace('_', ' ')}"
-            ),
+            (f"{action.replace('_', ' ').capitalize()} {resource.replace('_', ' ')}"),
         )
         for resource, action in DEFAULT_PERMISSIONS
     ]
@@ -37,9 +34,8 @@ def get_permissions_data() -> Sequence[PermissionSeed]:
 
 def _permission_matches(permission: Permission, pattern: str) -> bool:
     resource, action = pattern.split(":", 1)
-    return (
-        permission.resource == resource
-        and (action == "*" or permission.action == action)
+    return permission.resource == resource and (
+        action == "*" or permission.action == action
     )
 
 
@@ -47,8 +43,7 @@ def seed_roles(db: Session) -> tuple[int, int]:
     """Insert missing permissions/roles and add missing role assignments."""
 
     permissions_by_code = {
-        permission.code: permission
-        for permission in db.scalars(select(Permission))
+        permission.code: permission for permission in db.scalars(select(Permission))
     }
     created_permissions = 0
     for resource, action, description in get_permissions_data():

@@ -92,6 +92,35 @@ def heartbeat(
     return row
 
 
+@router.delete("/{device_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_device(
+    device_id: int,
+    db: DbSession,
+    _: object = Depends(require_permission("device", "manage")),
+):
+    """Permanently delete a device.
+
+    Attendance events and scan logs that referenced this device are preserved
+    with their device_id set to NULL (the foreign keys use ON DELETE SET NULL).
+    Device heartbeats are removed via cascade.
+
+    Returns 204 on success, 404 if the device does not exist.
+    """
+    device = db.get(Device, device_id)
+    if device is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Device not found.")
+    try:
+        db.delete(device)
+        db.commit()
+    except Exception as exc:
+        db.rollback()
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            "Cannot delete this device due to a database constraint. "
+            "Deactivate it instead.",
+        ) from exc
+
+
 @router.get("/{device_id}/heartbeats", response_model=list[DeviceHeartbeatOut])
 def list_heartbeats(
     device_id: int,

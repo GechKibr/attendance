@@ -1,6 +1,11 @@
 import enum
 
 
+class Sex(str, enum.Enum):
+    MALE = "male"
+    FEMALE = "female"
+
+
 class EventType(str, enum.Enum):
     CHECK_IN = "check_in"
     CHECK_OUT = "check_out"

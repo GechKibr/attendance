@@ -28,7 +28,6 @@ class Settings(BaseSettings):
     environment: Literal["development", "testing", "production"] = "development"
     api_v1_prefix: str = "/api/v1"
     secret_key: str = Field(min_length=32)  # signs/hashes tokens and device keys
-    # "a,b" or '["a","b"]' are both accepted
     cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:5173"]
     trust_proxy_headers: bool = (
         False  # True only behind your own reverse proxy (X-Forwarded-For)

@@ -12,6 +12,10 @@ const configs = {
   '/settings': ['Settings', 'Runtime recognition and retention configuration.', 'settings'],
 }
 
+
+
+
+
 export default function OperationsPage({ kind }) {
   const [title, description, type] = configs[kind] || configs['/reports']
   const query = useQuery({

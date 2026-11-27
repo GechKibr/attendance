@@ -16,6 +16,9 @@ import FaceRegistrationPage from './pages/FaceRegistrationPage'
 import AttendanceScanPage from './pages/AttendanceScanPage'
 import AttendanceRecordsPage from './pages/AttendanceRecordsPage'
 import DevicesPage from './pages/DevicesPage'
+import ShiftsHolidaysPage from './pages/ShiftsHolidaysPage'
+import LeavePage from './pages/LeavePage'
+import CertificatesPage from './pages/CertificatesPage'
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 30000, retry: 1 } } })
 
@@ -36,9 +39,12 @@ export default function App() {
     <Route element={<ProtectedRoute><Workspace /></ProtectedRoute>}>
       <Route index element={<DashboardPage />} />
       <Route path="employees" element={<EmployeesPage />} />
+      <Route path="certificates" element={<CertificatesPage />} />
       <Route path="attendance" element={<AttendancePage />} />
       <Route path="kiosk" element={<KioskPage />} />
-      {['shifts', 'leave', 'reports', 'notifications', 'audit', 'settings'].map((path) => <Route key={path} path={path} element={<OperationsPage kind={`/${path}`} />} />)}
+      <Route path="shifts" element={<ShiftsHolidaysPage />} />
+      <Route path="leave" element={<LeavePage />} />
+      {['reports', 'notifications', 'audit', 'settings'].map((path) => <Route key={path} path={path} element={<OperationsPage kind={`/${path}`} />} />)}
       <Route path="devices" element={<DevicesPage />} />
       <Route path="devices/:deviceId" element={<DevicesPage />} />
       <Route path="enrollment" element={<OperationsPage kind="/settings" />} />

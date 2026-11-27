@@ -1,5 +1,9 @@
 {
-  "folders": "/home/ubuntu/attendance",
+  "folders": [
+    {
+      "path": "/home/ubuntu/attendance"
+    }
+  ],
   "debugger_configurations": [
     {
       "name": "FastAPI",
@@ -8,7 +12,7 @@
       "program": "${folder}/backend/main.py",
       "cwd": "${folder}/backend",
       "python": "${folder}/backend/.venv/bin/python",
-      "justMyCode": false,
+      "justMyCode": true
     }
-  ],
+  ]
 }

@@ -1,7 +1,10 @@
+import logging
 import os
 
 from app.storage.secure_storage import SecureStorage
 from app.utils.exceptions import DeviceCredentialError
+
+logger = logging.getLogger(__name__)
 
 
 class DeviceAuth:
@@ -14,9 +17,14 @@ class DeviceAuth:
     def api_key(self) -> str:
         key = self.storage.get_device_key(self.device_id)
         if not key:
-            # This fallback is intended for local development only. Production
-            # deployments should provision the key through the system keyring.
+            # Local development fallback only. Production deployments should
+            # provision the key with scripts/store_device_key.py.
             key = os.getenv("KIOSK_DEVICE_API_KEY")
+            if key:
+                logger.warning(
+                    "Using KIOSK_DEVICE_API_KEY from the environment; "
+                    "store the key in the system keyring for production"
+                )
         if not key:
             raise DeviceCredentialError(
                 "No device API key is configured. Store the key in the system keyring."

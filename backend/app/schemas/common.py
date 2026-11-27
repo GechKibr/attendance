@@ -139,12 +139,12 @@ PersonName = Annotated[text(1, 100), AfterValidator(_person_name)]
 def _phone(v: str) -> str:
     if not re.fullmatch(r"\+?[0-9][0-9 ()\-]*", v):
         raise ValueError("Phone may contain digits, spaces, ( ) - and a leading +.")
-    if not 7 <= sum(c.isdigit() for c in v) <= 15:
-        raise ValueError("Phone must have 7 to 15 digits.")
+    if not 10 <= sum(c.isdigit() for c in v) <= 13:
+        raise ValueError("Phone must have 10 to 13 digits.")
     return v
 
 
-Phone = Annotated[text(7, 30), AfterValidator(_phone)]
+Phone = Annotated[text(10, 20), AfterValidator(_phone)]
 
 
 def _strong_password(v: SecretStr) -> SecretStr:

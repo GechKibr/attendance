@@ -14,6 +14,40 @@ class ScanResult(StrEnum):
     INACTIVE_EMPLOYEE = "inactive_employee"
     ERROR = "error"
 
+    @property
+    def severity(self) -> str:
+        """One of: success, info, warning (retryable), error."""
+        return _SEVERITY[self]
+
+    @property
+    def default_message(self) -> str:
+        return _MESSAGES[self]
+
+
+_SEVERITY = {
+    ScanResult.SUCCESS: "success",
+    ScanResult.DUPLICATE: "info",
+    ScanResult.NO_FACE: "warning",
+    ScanResult.LOW_QUALITY: "warning",
+    ScanResult.LIVENESS_FAILED: "warning",
+    ScanResult.AMBIGUOUS_MATCH: "warning",
+    ScanResult.UNKNOWN_FACE: "error",
+    ScanResult.INACTIVE_EMPLOYEE: "error",
+    ScanResult.ERROR: "error",
+}
+
+_MESSAGES = {
+    ScanResult.SUCCESS: "Attendance recorded.",
+    ScanResult.NO_FACE: "No face detected. Look at the camera and try again.",
+    ScanResult.LOW_QUALITY: "Image quality too low. Check the lighting and try again.",
+    ScanResult.LIVENESS_FAILED: "Liveness check failed. Please try again.",
+    ScanResult.UNKNOWN_FACE: "Face not recognized.",
+    ScanResult.AMBIGUOUS_MATCH: "Could not identify you clearly. Please try again.",
+    ScanResult.DUPLICATE: "Already recorded a moment ago.",
+    ScanResult.INACTIVE_EMPLOYEE: "This employee account is inactive.",
+    ScanResult.ERROR: "Something went wrong. Please try again.",
+}
+
 
 class ScanResponse(BaseModel):
     model_config = ConfigDict(extra="ignore")

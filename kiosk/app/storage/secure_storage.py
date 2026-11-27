@@ -1,4 +1,5 @@
 import keyring
+import keyring.errors
 
 from app.utils.exceptions import DeviceCredentialError
 

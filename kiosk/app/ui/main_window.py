@@ -1,12 +1,17 @@
+import hmac
+import logging
 from datetime import datetime
 
-from PySide6.QtCore import QTimer, Qt
-from PySide6.QtGui import QPixmap
+from PySide6.QtCore import Qt, QTimer
+from PySide6.QtGui import QKeySequence, QPixmap, QShortcut
 from PySide6.QtWidgets import (
+    QApplication,
     QHBoxLayout,
+    QInputDialog,
     QLabel,
-    QPushButton,
+    QLineEdit,
     QMainWindow,
+    QPushButton,
     QVBoxLayout,
     QWidget,
 )
@@ -17,19 +22,50 @@ from app.services.api_client import ApiClient
 from app.services.attendance import AttendanceWorker
 from app.services.device_auth import DeviceAuth
 from app.services.heartbeat import HeartbeatWorker
-from app.utils.exceptions import ApiError, DeviceCredentialError
+from app.services.sync import SyncWorker
+from app.storage.offline_queue import OfflineQueue
+from app.utils.exceptions import DeviceCredentialError
+
+logger = logging.getLogger(__name__)
+
+PROMPT = "Position your face in the camera and select an action."
+SEVERITY_COLORS = {
+    "success": "#15803d",
+    "info": "#334155",
+    "warning": "#b45309",
+    "error": "#b91c1c",
+}
+BUTTON_STYLE = (
+    "QPushButton {{ font-size: 26px; font-weight: 600; padding: 24px; color: white;"
+    " border-radius: 10px; background: {color}; }}"
+    "QPushButton:disabled {{ background: #94a3b8; }}"
+)
 
 
 class MainWindow(QMainWindow):
     """Main attendance workflow and service status window."""
 
-    def __init__(self, settings: Settings) -> None:
+    def __init__(self, settings: Settings, queue: OfflineQueue | None = None) -> None:
         super().__init__()
         self.settings = settings
         self.setWindowTitle(f"{settings.organization_name} Attendance Kiosk")
         self.setMinimumSize(900, 600)
-        if settings.fullscreen:
-            self.showFullScreen()
+
+        if queue is None and settings.auto_sync_enabled:
+            queue = OfflineQueue(
+                settings.config_directory / "queue",
+                settings.offline_queue_max_events,
+                settings.offline_queue_ttl_seconds,
+            )
+        self._queue = queue
+        self._queued_count = queue.count() if queue else 0
+
+        # Button state is derived from these flags in one place.
+        self._online = False
+        self._camera_ok = False
+        self._camera_failed = False
+        self._busy = False
+        self._allow_close = False
 
         self._clock_label = QLabel()
         self._clock_label.setAlignment(Qt.AlignmentFlag.AlignRight)
@@ -38,22 +74,27 @@ class MainWindow(QMainWindow):
         title = QLabel(settings.organization_name)
         title.setStyleSheet("font-size: 30px; font-weight: 700; color: #0f172a;")
 
-        self._status_label = QLabel("Device status: starting...")
-        self._status_label.setStyleSheet("font-size: 18px; color: #b45309;")
+        self._status_message = "Device status: starting..."
+        self._status_label = QLabel()
+        self._set_status(self._status_message, False)
+
         self._camera_label = QLabel("Starting camera...")
         self._camera_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self._camera_label.setMinimumSize(640, 360)
         self._camera_label.setStyleSheet(
             "background: #0f172a; color: #cbd5e1; font-size: 22px; border-radius: 8px;"
         )
-        self._result_label = QLabel("Position your face in the camera and select an action.")
+        self._result_label = QLabel()
         self._result_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self._result_label.setStyleSheet("font-size: 20px; color: #334155;")
+        self._result_label.setWordWrap(True)
+        self._reset_result()
+
         self._check_in_button = QPushButton("Check in")
         self._check_out_button = QPushButton("Check out")
+        self._check_in_button.setStyleSheet(BUTTON_STYLE.format(color="#15803d"))
+        self._check_out_button.setStyleSheet(BUTTON_STYLE.format(color="#1d4ed8"))
         self._check_in_button.clicked.connect(lambda: self._submit_scan("check_in"))
         self._check_out_button.clicked.connect(lambda: self._submit_scan("check_out"))
-        self._set_action_buttons_enabled(False)
 
         layout = QVBoxLayout()
         layout.setContentsMargins(40, 30, 40, 30)
@@ -64,6 +105,7 @@ class MainWindow(QMainWindow):
         layout.addWidget(self._camera_label, stretch=1)
         layout.addWidget(self._result_label)
         buttons = QHBoxLayout()
+        buttons.setSpacing(24)
         buttons.addWidget(self._check_in_button)
         buttons.addWidget(self._check_out_button)
         layout.addLayout(buttons)
@@ -74,25 +116,37 @@ class MainWindow(QMainWindow):
         central_widget.setStyleSheet("background: #f8fafc;")
         self.setCentralWidget(central_widget)
 
+        self._result_timer = QTimer(self)
+        self._result_timer.setSingleShot(True)
+        self._result_timer.timeout.connect(self._reset_result)
+
         self._clock_timer = QTimer(self)
         self._clock_timer.timeout.connect(self._update_clock)
         self._clock_timer.start(1000)
         self._update_clock()
 
+        QShortcut(QKeySequence("Ctrl+Shift+Q"), self, activated=self._request_exit)
+
         self._camera = CameraManager(
-            settings.camera_index, settings.camera_width, settings.camera_height
+            settings.camera_index,
+            settings.camera_width,
+            settings.camera_height,
+            settings.camera_mirror,
+            settings.frame_sample_interval_seconds,
         )
         self._camera.frame_ready.connect(self._display_frame)
         self._camera.error.connect(self._camera_error)
+        self._camera.connected.connect(self._camera_connected)
         self._camera.start()
 
         self._api_client: ApiClient | None = None
         self._heartbeat: HeartbeatWorker | None = None
         self._attendance: AttendanceWorker | None = None
+        self._sync: SyncWorker | None = None
         self._connect_backend()
+        self._refresh_buttons()
 
-    def _update_clock(self) -> None:
-        self._clock_label.setText(datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S"))
+    # -- backend ---------------------------------------------------------
 
     def _connect_backend(self) -> None:
         try:
@@ -104,25 +158,55 @@ class MainWindow(QMainWindow):
                 self.settings.upload_timeout_seconds,
             )
         except DeviceCredentialError as exc:
+            logger.error("Device credentials unavailable: %s", exc)
             self._set_status(f"Device status: {exc}", False)
             return
 
         self._heartbeat = HeartbeatWorker(
-            self._api_client, self.settings.heartbeat_interval_seconds
+            self._api_client,
+            self.settings.heartbeat_interval_seconds,
+            self._queue.count if self._queue else None,
         )
         self._heartbeat.succeeded.connect(self._heartbeat_succeeded)
         self._heartbeat.failed.connect(self._heartbeat_failed)
         self._heartbeat.start()
 
     def _heartbeat_succeeded(self, received_at: str) -> None:
+        self._online = True
         self._set_status(f"Device online · last heartbeat {received_at}", True)
-        self._set_action_buttons_enabled(True)
+        self._refresh_buttons()
+        self._start_sync()
 
     def _heartbeat_failed(self, message: str) -> None:
+        self._online = False
         self._set_status(f"Device offline · {message}", False)
-        self._set_action_buttons_enabled(False)
+        self._refresh_buttons()
+
+    def _start_sync(self) -> None:
+        if self._queue is None or self._api_client is None:
+            return
+        if self._sync is not None and self._sync.isRunning():
+            return
+        if self._queue.count() == 0:
+            return
+        self._sync = SyncWorker(self._api_client, self._queue)
+        self._sync.progress.connect(self._sync_progress)
+        self._sync.finished.connect(self._sync_progress_refresh)
+        self._sync.start()
+
+    def _sync_progress(self, remaining: int) -> None:
+        self._queued_count = remaining
+        self._render_status()
+
+    def _sync_progress_refresh(self) -> None:
+        if self._queue is not None:
+            self._sync_progress(self._queue.count())
+
+    # -- camera ----------------------------------------------------------
 
     def _display_frame(self, image) -> None:
+        if not self.settings.preview_enabled:
+            return
         pixmap = QPixmap.fromImage(image)
         self._camera_label.setPixmap(
             pixmap.scaled(
@@ -132,53 +216,144 @@ class MainWindow(QMainWindow):
             )
         )
 
+    def _camera_connected(self) -> None:
+        self._camera_ok = True
+        self._camera_failed = False
+        self._camera_label.setText("" if self.settings.preview_enabled else "Preview disabled")
+        self._reset_result()
+        self._refresh_buttons()
+
     def _camera_error(self, message: str) -> None:
+        self._camera_ok = False
+        self._camera_failed = True
         self._camera_label.setText(message)
-        self._result_label.setText("Connect a USB webcam and restart the kiosk.")
-        self._set_action_buttons_enabled(False)
+        self._show_result(
+            "Camera unavailable. Check the USB connection; the kiosk will reconnect.",
+            "error",
+            persist=True,
+        )
+        self._refresh_buttons()
+
+    # -- attendance ------------------------------------------------------
 
     def _submit_scan(self, action: str) -> None:
-        if self._attendance is not None and self._attendance.isRunning():
+        if self._busy:
             return
         if self._api_client is None:
-            self._result_label.setText("Device is not authenticated.")
+            self._show_result("Device is not authenticated.", "error")
             return
         frames = self._camera.recent_frames()
         if len(frames) < 3:
-            self._result_label.setText("Camera is warming up. Please try again in a moment.")
+            self._show_result("Camera is warming up. Please try again in a moment.", "warning")
             return
-        self._set_action_buttons_enabled(False)
-        self._result_label.setText("Processing attendance...")
-        self._attendance = AttendanceWorker(self._api_client, frames, action)
+        self._busy = True
+        self._refresh_buttons()
+        self._show_result("Processing attendance...", "info", persist=True)
+        self._attendance = AttendanceWorker(self._api_client, frames, action, self._queue)
         self._attendance.succeeded.connect(self._attendance_succeeded)
         self._attendance.failed.connect(self._attendance_failed)
-        self._attendance.finished.connect(lambda: self._set_action_buttons_enabled(True))
+        self._attendance.queued.connect(self._attendance_queued)
+        self._attendance.finished.connect(self._attendance_finished)
         self._attendance.start()
 
     def _attendance_succeeded(self, result) -> None:
-        message = result.message or result.result.value.replace("_", " ").capitalize()
-        employee = f"Employee #{result.employee_id}: " if result.employee_id else ""
-        self._result_label.setText(f"{employee}{message}")
+        message = result.message or result.result.default_message
+        if self.settings.show_employee_id and result.employee_id:
+            message = f"Employee #{result.employee_id}: {message}"
+        self._show_result(message, result.result.severity)
 
     def _attendance_failed(self, message: str) -> None:
+        self._show_result(message, "error")
+
+    def _attendance_queued(self, message: str) -> None:
+        if self._queue is not None:
+            self._queued_count = self._queue.count()
+            self._render_status()
+        self._show_result(message, "warning")
+
+    def _attendance_finished(self) -> None:
+        self._busy = False
+        self._refresh_buttons()
+
+    # -- presentation ----------------------------------------------------
+
+    def _show_result(self, message: str, severity: str, persist: bool = False) -> None:
+        color = SEVERITY_COLORS.get(severity, SEVERITY_COLORS["info"])
+        self._result_label.setStyleSheet(f"font-size: 22px; color: {color};")
         self._result_label.setText(message)
+        self._result_timer.stop()
+        if not persist and self.settings.result_display_seconds > 0:
+            self._result_timer.start(self.settings.result_display_seconds * 1000)
+        if severity != "info" and not persist and self.settings.sound_enabled:
+            QApplication.beep()
+
+    def _reset_result(self) -> None:
+        if self._camera_failed:
+            return  # keep the camera warning visible until the camera is back
+        self._result_label.setStyleSheet(
+            f"font-size: 20px; color: {SEVERITY_COLORS['info']};"
+        )
+        self._result_label.setText(PROMPT)
 
     def _set_status(self, message: str, online: bool) -> None:
+        self._status_message = message
         color = "#15803d" if online else "#b45309"
         self._status_label.setStyleSheet(f"font-size: 18px; color: {color};")
-        self._status_label.setText(message)
+        self._render_status()
 
-    def _set_action_buttons_enabled(self, enabled: bool) -> None:
+    def _render_status(self) -> None:
+        text = self._status_message
+        if self._queued_count:
+            text += f" · {self._queued_count} queued"
+        self._status_label.setText(text)
+
+    def _refresh_buttons(self) -> None:
+        reachable = self._online or self._queue is not None
+        enabled = (
+            self._api_client is not None
+            and self._camera_ok
+            and reachable
+            and not self._busy
+        )
         self._check_in_button.setEnabled(enabled)
         self._check_out_button.setEnabled(enabled)
 
+    def _update_clock(self) -> None:
+        self._clock_label.setText(datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S"))
+
+    # -- kiosk mode ------------------------------------------------------
+
+    def _request_exit(self) -> None:
+        pin = self.settings.admin_pin
+        if not pin:
+            self._allow_close = True
+            self.close()
+            return
+        entered, ok = QInputDialog.getText(
+            self, "Administrator", "Enter admin PIN:", QLineEdit.EchoMode.Password
+        )
+        if ok and hmac.compare_digest(entered.encode(), pin.encode()):
+            logger.info("Kiosk closed by administrator")
+            self._allow_close = True
+            self.close()
+        elif ok:
+            logger.warning("Incorrect admin PIN entered")
+            self._show_result("Incorrect PIN.", "error")
+
     def closeEvent(self, event) -> None:
+        if self.settings.fullscreen and self.settings.admin_pin and not self._allow_close:
+            event.ignore()
+            return
+        wait_ms = int((self.settings.request_timeout_seconds + 1) * 1000)
         if self._heartbeat is not None:
             self._heartbeat.stop()
-            self._heartbeat.wait(3000)
+            self._heartbeat.wait(wait_ms)
+        if self._sync is not None and self._sync.isRunning():
+            self._sync.stop()
+            self._sync.wait(int((self.settings.upload_timeout_seconds + 1) * 1000))
         self._camera.stop()
         if self._attendance is not None and self._attendance.isRunning():
-            self._attendance.wait(3000)
+            self._attendance.wait(int((self.settings.upload_timeout_seconds + 1) * 1000))
         if self._api_client is not None:
             self._api_client.close()
         super().closeEvent(event)

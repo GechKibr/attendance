@@ -8,16 +8,24 @@ from app.camera.camera_worker import CameraWorker
 class CameraManager(QObject):
     stop_requested = Signal()
 
-    def __init__(self, camera_index: int, width: int, height: int) -> None:
+    def __init__(
+        self,
+        camera_index: int,
+        width: int,
+        height: int,
+        mirror: bool = True,
+        sample_interval: float = 0.3,
+    ) -> None:
         super().__init__()
         self.thread = QThread()
-        self.worker = CameraWorker(camera_index, width, height)
+        self.worker = CameraWorker(camera_index, width, height, mirror, sample_interval)
         self.worker.moveToThread(self.thread)
         self.thread.started.connect(self.worker.start)
         self.worker.stopped.connect(self.thread.quit)
         self.thread.finished.connect(self.worker.deleteLater)
         self.frame_ready = self.worker.frame_ready
         self.error = self.worker.error
+        self.connected = self.worker.connected
         self.stop_requested.connect(self.worker.stop)
 
     def start(self) -> None:
