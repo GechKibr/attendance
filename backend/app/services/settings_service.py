@@ -226,6 +226,7 @@ def face_settings(db: Session) -> FaceSettings:
 @dataclass(frozen=True)
 class SessionSchedule:
     """Times read from system_settings for the two daily attendance sessions."""
+
     morning_start: dtime
     morning_end: dtime
     afternoon_start: dtime

@@ -9,7 +9,6 @@ from app.core.deps import CurrentDevice, CurrentUser, DbSession, require_permiss
 from app.models.attendance_correction import AttendanceCorrection
 from app.models.attendance_event import AttendanceEvent
 from app.models.attendance_record import AttendanceRecord
-from app.models.enums import SessionType
 from app.models.user import User
 from app.schemas.attendance import (
     AttendanceCorrectionCreate,
@@ -19,9 +18,9 @@ from app.schemas.attendance import (
     AttendanceQuery,
     AttendanceRecordOut,
     DailySessionSummaryOut,
-    SessionInfoOut,
     ScanRequest,
     ScanResponse,
+    SessionInfoOut,
 )
 from app.services import attendance_service, recognition_service
 

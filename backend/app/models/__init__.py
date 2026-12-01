@@ -6,6 +6,7 @@ from app.models.attendance_record import AttendanceRecord  # noqa: F401
 from app.models.attendance_snapshot import AttendanceSnapshot  # noqa: F401
 from app.models.audit_log import AuditLog  # noqa: F401
 from app.models.auth_session import AuthSession  # noqa: F401
+from app.models.certificate import Certificate
 from app.models.consent import Consent  # noqa: F401
 from app.models.department import Department  # noqa: F401
 from app.models.device import Device  # noqa: F401
@@ -25,4 +26,3 @@ from app.models.scan_log import ScanLog  # noqa: F401
 from app.models.shift import Shift  # noqa: F401
 from app.models.system_setting import SystemSetting  # noqa: F401
 from app.models.user import User  # noqa: F401
-from app.models.certificate import Certificate

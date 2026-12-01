@@ -7,7 +7,7 @@ from app.core.security import hash_password
 from app.models.permission import Permission
 from app.models.role import Role
 from app.models.user import User
-from app.schemas.permission import PermissionCreate, PermissionOut
+from app.schemas.permission import PermissionOut
 from app.schemas.role import RoleCreate, RoleOut, RoleUpdate
 from app.schemas.user import UserCreate, UserOut, UserUpdate
 
@@ -128,5 +128,3 @@ def list_permissions(db: DbSession, _: User = Depends(require_superuser)):
     return db.scalars(
         select(Permission).order_by(Permission.resource, Permission.action)
     ).all()
-
-

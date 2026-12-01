@@ -1,33 +1,40 @@
+
 [project]
 name = "backend"
 version = "0.1.0"
-description = "Add your description here"
+description = "Attendance Management System Backend"
 readme = "README.md"
 requires-python = ">=3.12"
+
 dependencies = [
     "alembic>=1.20.1",
     "argon2-cffi>=25.1.0",
-    "celery>=5.7.0",
-    "deepface>=0.0.103",
     "email-validator>=2.3.0",
     "fastapi[standard]>=0.162.0",
     "numpy>=2.5.4",
     "opencv-python>=5.0.0.93",
     "psycopg[binary]>=3.3.6",
+    "pydantic>=2.14.1",
+    "pydantic-settings>=2.16.1",
     "python-multipart>=0.0.32",
-    "redis>=8.1.0",
     "sqlalchemy[asyncio]>=2.1.6",
     "tzdata>=2026.5",
-    "uvicorn>=0.54.0",
 ]
 
 [dependency-groups]
 dev = [
     "debugpy>=1.8.22",
+    "deptry>=0.25.1",
     "httpx>=0.28.1",
     "mypy>=2.4.1",
     "pytest>=9.2.0",
     "ruff>=0.17.5",
+]
+
+future = [
+    "celery>=5.7.0",
+    "deepface>=0.0.103",
+    "redis>=8.1.0",
 ]
 
 [tool.ruff.lint.per-file-ignores]

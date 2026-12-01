@@ -34,10 +34,10 @@ __all__ = [
     "AttendanceRecordOut",
     "AttendanceResponse",
     "DailySessionSummaryOut",
-    "SessionInfoOut",
     "ScanLogOut",
     "ScanRequest",
     "ScanResponse",
+    "SessionInfoOut",
 ]
 
 
@@ -111,6 +111,7 @@ AttendanceDayResponse = AttendanceRecordOut
 
 class SessionSummaryOut(OutputModel):
     """Summary for one session (morning or afternoon) on a given day."""
+
     record_id: int | None
     check_in: datetime | None
     check_out: datetime | None
@@ -125,6 +126,7 @@ class SessionSummaryOut(OutputModel):
 
 class DailySessionSummaryOut(OutputModel):
     """Combined daily view: both sessions + totals."""
+
     employee_id: int
     work_date: date
     morning: SessionSummaryOut
@@ -136,6 +138,7 @@ class DailySessionSummaryOut(OutputModel):
 
 class SessionInfoOut(OutputModel):
     """Current active session info for the kiosk / frontend display."""
+
     session_type: str
     start: str
     end: str

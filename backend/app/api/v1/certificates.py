@@ -17,11 +17,11 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.deps import (
+    get_db,
     require_permission,
-)  
-from app.core.deps import get_db  
+)
 from app.models.certificate import EXPIRING_SOON_DAYS, Certificate
-from app.models.employee import Employee  
+from app.models.employee import Employee
 from app.schemas.certificate import CertificateOut, CertificateUpdate
 
 router = APIRouter(prefix="/certificates", tags=["certificates"])
@@ -57,7 +57,7 @@ def list_certificates(
         default=None, pattern="^(valid|expiring|expired)$"
     ),
     db: Session = Depends(get_db),
-    user=Depends(require_permission("certificate","read")),
+    user=Depends(require_permission("certificate", "read")),
 ):
     query = select(Certificate).order_by(
         Certificate.expiry_date.is_(None), Certificate.expiry_date
@@ -91,7 +91,7 @@ async def create_certificate(
     notes: str | None = Form(None, max_length=500),
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
-    user=Depends(require_permission("certificate","manage")),
+    user=Depends(require_permission("certificate", "manage")),
 ):
     if not db.get(Employee, employee_id):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Employee not found")
@@ -149,7 +149,7 @@ async def create_certificate(
 def get_certificate(
     certificate_id: int,
     db: Session = Depends(get_db),
-    user=Depends(require_permission("certificate","read")),
+    user=Depends(require_permission("certificate", "read")),
 ):
     return _get_or_404(db, certificate_id)
 
@@ -158,7 +158,7 @@ def get_certificate(
 def download_certificate(
     certificate_id: int,
     db: Session = Depends(get_db),
-    user=Depends(require_permission("certificate","read")),
+    user=Depends(require_permission("certificate", "read")),
 ):
     certificate = _get_or_404(db, certificate_id)
     path = Path(certificate.file_path)
@@ -174,7 +174,7 @@ def update_certificate(
     certificate_id: int,
     payload: CertificateUpdate,
     db: Session = Depends(get_db),
-    user=Depends(require_permission("certificate","manage")),
+    user=Depends(require_permission("certificate", "manage")),
 ):
     certificate = _get_or_404(db, certificate_id)
     data = payload.model_dump(exclude_unset=True)
@@ -194,7 +194,7 @@ def update_certificate(
 def delete_certificate(
     certificate_id: int,
     db: Session = Depends(get_db),
-    user=Depends(require_permission("certificate","manage")),
+    user=Depends(require_permission("certificate", "manage")),
 ):
     certificate = _get_or_404(db, certificate_id)
     path = Path(certificate.file_path)

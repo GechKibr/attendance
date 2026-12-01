@@ -5,6 +5,7 @@ from app.api.v1 import (
     attendance,
     audit,
     auth,
+    certificates,
     devices,
     employees,
     enrollment,
@@ -13,7 +14,6 @@ from app.api.v1 import (
     reports,
     settings,
     shifts,
-    certificates,
 )
 
 router = APIRouter(prefix="/api/v1")

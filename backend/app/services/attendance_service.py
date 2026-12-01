@@ -105,8 +105,8 @@ def is_working_day(shift: Shift, day: date) -> bool:
 @dataclass(frozen=True)
 class SessionWindow:
     session_type: SessionType
-    start: datetime      # tz-aware, in org timezone
-    end: datetime        # tz-aware, in org timezone
+    start: datetime  # tz-aware, in org timezone
+    end: datetime  # tz-aware, in org timezone
 
 
 def session_windows(sched: SessionSchedule, work_date: date) -> list[SessionWindow]:
@@ -453,7 +453,9 @@ def _apply_metrics(db: Session, record: AttendanceRecord, shift: Shift | None) -
             session_total = _minutes(win.end - win.start)
             threshold = session_total // 2
         else:
-            threshold = int(settings_service.get(db, "attendance.half_day_minutes")) // 2
+            threshold = (
+                int(settings_service.get(db, "attendance.half_day_minutes")) // 2
+            )
 
         if worked < threshold:
             record.status = RecordStatus.HALF_DAY
@@ -498,9 +500,7 @@ def _apply_metrics(db: Session, record: AttendanceRecord, shift: Shift | None) -
 
 
 # ------------------------------------------------------------------ daily summary helpers
-def daily_session_summary(
-    db: Session, employee_id: int, work_date: date
-) -> dict:
+def daily_session_summary(db: Session, employee_id: int, work_date: date) -> dict:
     """
     Return a combined daily summary for an employee: both sessions plus totals.
     Used by the /attendance/daily endpoint.
@@ -511,7 +511,9 @@ def daily_session_summary(
     sched = settings_service.session_schedule(db)
     wins = {w.session_type: w for w in session_windows(sched, work_date)}
 
-    def session_dict(record: AttendanceRecord | None, win: SessionWindow | None) -> dict:
+    def session_dict(
+        record: AttendanceRecord | None, win: SessionWindow | None
+    ) -> dict:
         if record is None:
             return {
                 "record_id": None,
@@ -535,9 +537,11 @@ def daily_session_summary(
             "worked_minutes": record.worked_minutes,
             "overtime_minutes": record.overtime_minutes,
             "scheduled_start": wins[record.session_type].start.isoformat()
-            if record.session_type and record.session_type in wins else None,
+            if record.session_type and record.session_type in wins
+            else None,
             "scheduled_end": wins[record.session_type].end.isoformat()
-            if record.session_type and record.session_type in wins else None,
+            if record.session_type and record.session_type in wins
+            else None,
         }
 
     m_dict = session_dict(morning, wins.get(SessionType.MORNING))
@@ -659,9 +663,7 @@ def request_correction(
     db.flush()
 
     emp = db.get(Employee, record.employee_id)
-    session_label = (
-        f" ({record.session_type.value})" if record.session_type else ""
-    )
+    session_label = f" ({record.session_type.value})" if record.session_type else ""
     notification_service.notify_permission_holders(
         db,
         "correction",

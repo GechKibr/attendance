@@ -73,8 +73,10 @@ class AttendanceRecord(TimestampMixin, Base):
     __table_args__ = (
         # Legacy constraint kept via name; replaced below by composite unique
         UniqueConstraint(
-            "employee_id", "work_date", "session_type",
-            name="employee_work_date_session"
+            "employee_id",
+            "work_date",
+            "session_type",
+            name="employee_work_date_session",
         ),
         CheckConstraint(
             "check_out IS NULL OR check_in IS NULL OR check_out > check_in",

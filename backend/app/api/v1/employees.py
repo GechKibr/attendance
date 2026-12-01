@@ -7,7 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
 from app.core.config import settings
-from app.core.deps import CurrentUser, DbSession, require_permission
+from app.core.deps import DbSession, require_permission
 from app.models.department import Department
 from app.models.employee import Employee
 from app.models.position import Position
@@ -22,11 +22,11 @@ router = APIRouter(tags=["employees"])
 # Profile photo helpers
 # ---------------------------------------------------------------------------
 _PHOTO_DIR_NAME = "profile_photos"
-_PHOTO_MAX_BYTES = 5 * 1_024 * 1_024   # 5 MB
+_PHOTO_MAX_BYTES = 5 * 1_024 * 1_024  # 5 MB
 _PHOTO_MAGIC: dict[bytes, str] = {
     b"\xff\xd8\xff": ".jpg",
     b"\x89PNG\r\n\x1a\n": ".png",
-    b"RIFF": ".webp",   # RIFF????WEBP — checked fully in _sniff_photo
+    b"RIFF": ".webp",  # RIFF????WEBP — checked fully in _sniff_photo
 }
 
 
@@ -199,7 +199,9 @@ async def upload_employee_photo(
             "Profile photo must be 5 MB or smaller.",
         )
     if not content:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Uploaded file is empty.")
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY, "Uploaded file is empty."
+        )
 
     ext = _sniff_photo(content[:12])  # validates magic bytes, raises 415 on mismatch
 
