@@ -60,6 +60,7 @@ class ScanResponse(BaseModel):
     scan_log_id: int | None = None
     event_id: int | None = None
     record_id: int | None = None
+    session_type: str | None = None
 
 
 class HeartbeatResponse(BaseModel):
@@ -68,3 +69,23 @@ class HeartbeatResponse(BaseModel):
     id: int
     device_id: int
     received_at: str
+
+
+class SessionInfo(BaseModel):
+    """Locally-computed session state (not fetched from the backend)."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    session_type: str
+    start: str
+    end: str
+    is_active: bool
+
+
+class DeviceStatus(BaseModel):
+    """Subset of the backend device record relevant to the kiosk UI."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    active: bool
+    name: str | None = None

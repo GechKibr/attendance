@@ -10,6 +10,7 @@ import EmployeesPage from './pages/EmployeesPage'
 import AttendancePage from './pages/AttendancePage'
 import KioskPage from './pages/KioskPage'
 import OperationsPage from './pages/OperationsPage'
+import ReportsPage from './pages/ReportsPage'
 import AdminManagementPage from './pages/AdminManagementPage'
 import UserManagementPage from './pages/UserManagementPage'
 import FaceRegistrationPage from './pages/FaceRegistrationPage'
@@ -19,6 +20,11 @@ import DevicesPage from './pages/DevicesPage'
 import ShiftsHolidaysPage from './pages/ShiftsHolidaysPage'
 import LeavePage from './pages/LeavePage'
 import CertificatesPage from './pages/CertificatesPage'
+import SessionsPage from './pages/SessionsPage'
+import EnrollmentConsentPage from './pages/EnrollmentConsentPage'
+import EnrollmentTemplatesPage from './pages/EnrollmentTemplatesPage'
+import AuditLogsPage from './pages/AuditLogsPage'
+import SettingsPage from './pages/SettingsPage'
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 30000, retry: 1 } } })
 
@@ -44,10 +50,16 @@ export default function App() {
       <Route path="kiosk" element={<KioskPage />} />
       <Route path="shifts" element={<ShiftsHolidaysPage />} />
       <Route path="leave" element={<LeavePage />} />
-      {['reports', 'notifications', 'audit', 'settings'].map((path) => <Route key={path} path={path} element={<OperationsPage kind={`/${path}`} />} />)}
+      {['notifications'].map((path) => <Route key={path} path={path} element={<OperationsPage kind={`/${path}`} />} />)}
+      <Route path="reports" element={<ReportsPage />} />
+      <Route path="audit" element={<AuditLogsPage />} />
+      <Route path="settings" element={<SettingsPage />} />
       <Route path="devices" element={<DevicesPage />} />
       <Route path="devices/:deviceId" element={<DevicesPage />} />
       <Route path="enrollment" element={<OperationsPage kind="/settings" />} />
+      <Route path="enrollment/consents" element={<EnrollmentConsentPage />} />
+      <Route path="enrollment/templates" element={<EnrollmentTemplatesPage />} />
+      <Route path="admin/sessions" element={<SessionsPage />} />
       <Route path="admin/departments" element={<AdminManagementPage kind="departments" />} />
       <Route path="admin/users" element={<UserManagementPage />} />
       <Route path="admin/face-registration" element={<FaceRegistrationPage />} />

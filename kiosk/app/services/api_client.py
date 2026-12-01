@@ -66,6 +66,7 @@ class ApiClient:
         *,
         action: str | None = None,
         client_event_id: str | None = None,
+        session_type: str | None = None,
     ) -> ScanResponse:
         payload: dict[str, object] = {
             "frames": [base64.b64encode(frame).decode("ascii") for frame in frames]
@@ -74,6 +75,8 @@ class ApiClient:
             payload["action"] = action
         if client_event_id:
             payload["client_event_id"] = client_event_id
+        if session_type:
+            payload["session_type"] = session_type
         response = self._request(
             "POST",
             "/api/v1/kiosk/scan",

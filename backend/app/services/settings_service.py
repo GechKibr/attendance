@@ -4,9 +4,11 @@ Changes made through set_value() take effect immediately in this process; other 
 processes pick them up within CACHE_TTL_SECONDS.
 """
 
+import re
 import threading
 import time
 from dataclasses import dataclass
+from datetime import time as dtime
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -33,7 +35,19 @@ RANGES: dict[str, tuple[float, float]] = {
     "retention.snapshot_days": (1, 3650),
     "retention.heartbeat_days": (1, 3650),
     "attendance.half_day_minutes": (0, 1440),
+    "attendance.grace_minutes": (0, 120),
+    "attendance.lunch_break_minutes": (0, 480),
 }
+
+# Settings whose value is a time string "HH:MM"
+_TIME_SETTINGS = {
+    "attendance.morning_start",
+    "attendance.morning_end",
+    "attendance.afternoon_start",
+    "attendance.afternoon_end",
+}
+
+_TIME_RE = re.compile(r"^\d{2}:\d{2}$")
 
 
 class SettingError(ValueError):
@@ -98,6 +112,16 @@ def _validate(key: str, value):
     if key not in DEFAULT_SETTINGS:
         raise SettingError(f"Unknown setting: {key}")
     default = DEFAULT_SETTINGS[key][0]
+
+    # Time string settings ("HH:MM")
+    if key in _TIME_SETTINGS:
+        if not isinstance(value, str) or not _TIME_RE.match(value.strip()):
+            raise SettingError(f"{key} must be a time string in HH:MM format")
+        h, m = value.strip().split(":")
+        if not (0 <= int(h) <= 23 and 0 <= int(m) <= 59):
+            raise SettingError(f"{key} must be a valid time (00:00 – 23:59)")
+        return value.strip()
+
     if isinstance(default, bool):
         if not isinstance(value, bool):
             raise SettingError(f"{key} must be true or false")
@@ -135,6 +159,16 @@ def set_value(
             <= merged["face.enroll_max_templates"]
         ):
             raise SettingError("Enrollment limits must satisfy min <= target <= max")
+
+    # Cross-validate session times: morning must end before afternoon starts
+    if key in _TIME_SETTINGS:
+        merged = {**current, key: value}
+        m_end = merged.get("attendance.morning_end", "12:00")
+        a_start = merged.get("attendance.afternoon_start", "13:30")
+        if m_end >= a_start:
+            raise SettingError(
+                "Morning session end must be before afternoon session start"
+            )
 
     row = db.get(SystemSetting, key)
     old = persisted.get(key)
@@ -186,4 +220,33 @@ def face_settings(db: Session) -> FaceSettings:
         enroll_target=int(s["face.enroll_target_templates"]),
         enroll_max=int(s["face.enroll_max_templates"]),
         enroll_duplicate_similarity=float(s["face.enroll_duplicate_similarity"]),
+    )
+
+
+@dataclass(frozen=True)
+class SessionSchedule:
+    """Times read from system_settings for the two daily attendance sessions."""
+    morning_start: dtime
+    morning_end: dtime
+    afternoon_start: dtime
+    afternoon_end: dtime
+    grace_minutes: int
+    lunch_break_minutes: int
+
+
+def _parse_time(value: str) -> dtime:
+    h, m = value.split(":")
+    return dtime(int(h), int(m))
+
+
+def session_schedule(db: Session) -> SessionSchedule:
+    """Return the current two-session schedule from settings (cached for 30 s)."""
+    s = get_all(db)
+    return SessionSchedule(
+        morning_start=_parse_time(str(s.get("attendance.morning_start", "08:30"))),
+        morning_end=_parse_time(str(s.get("attendance.morning_end", "12:00"))),
+        afternoon_start=_parse_time(str(s.get("attendance.afternoon_start", "13:30"))),
+        afternoon_end=_parse_time(str(s.get("attendance.afternoon_end", "17:30"))),
+        grace_minutes=int(s.get("attendance.grace_minutes", 15)),
+        lunch_break_minutes=int(s.get("attendance.lunch_break_minutes", 90)),
     )

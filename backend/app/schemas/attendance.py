@@ -8,6 +8,7 @@ from app.models.enums import (
     EventType,
     RecordStatus,
     ScanResult,
+    SessionType,
 )
 from app.schemas.common import (
     Base64Image,
@@ -32,6 +33,8 @@ __all__ = [
     "AttendanceQuery",
     "AttendanceRecordOut",
     "AttendanceResponse",
+    "DailySessionSummaryOut",
+    "SessionInfoOut",
     "ScanLogOut",
     "ScanRequest",
     "ScanResponse",
@@ -44,6 +47,7 @@ class ScanRequest(InputModel):
     client_event_id: IdempotencyKey | None = None
     action: EventType | None = None
     occurred_at: datetime | None = None
+    session_type: SessionType | None = None  # optional override for the session
 
     @model_validator(mode="after")
     def _time_is_valid(self):
@@ -61,6 +65,7 @@ class ScanResponse(OutputModel):
     scan_log_id: int | None = None
     event_id: int | None = None
     record_id: int | None = None
+    session_type: SessionType | None = None
 
 
 class AttendanceEventOut(OutputModel):
@@ -82,6 +87,7 @@ class AttendanceRecordOut(OutputModel):
     id: int
     employee_id: int
     work_date: date
+    session_type: SessionType | None = None
     shift_id: int | None
     leave_request_id: int | None
     check_in: datetime | None
@@ -103,11 +109,45 @@ AttendanceResponse = AttendanceRecordOut
 AttendanceDayResponse = AttendanceRecordOut
 
 
+class SessionSummaryOut(OutputModel):
+    """Summary for one session (morning or afternoon) on a given day."""
+    record_id: int | None
+    check_in: datetime | None
+    check_out: datetime | None
+    status: str
+    late_minutes: int
+    early_leave_minutes: int
+    worked_minutes: int | None
+    overtime_minutes: int
+    scheduled_start: str | None
+    scheduled_end: str | None
+
+
+class DailySessionSummaryOut(OutputModel):
+    """Combined daily view: both sessions + totals."""
+    employee_id: int
+    work_date: date
+    morning: SessionSummaryOut
+    afternoon: SessionSummaryOut
+    total_worked_minutes: int
+    overall_status: str
+    lunch_break_minutes: int
+
+
+class SessionInfoOut(OutputModel):
+    """Current active session info for the kiosk / frontend display."""
+    session_type: str
+    start: str
+    end: str
+    is_active: bool
+
+
 class AttendanceQuery(PageParams):
     employee_id: Id | None = None
     start_date: date | None = None
     end_date: date | None = None
     status: RecordStatus | None = None
+    session_type: SessionType | None = None
 
     @model_validator(mode="after")
     def _range(self):
@@ -126,6 +166,7 @@ class AttendanceCorrectionCreate(InputModel):
             raise ValueError("Request a new check-in time, check-out time, or both.")
         if (
             self.requested_check_in
+            and self.requested_check_out
             and self.requested_check_out <= self.requested_check_in
         ):
             raise ValueError("requested_check_out must be after requested_check_in.")

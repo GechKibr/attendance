@@ -14,6 +14,7 @@ logger = logging.getLogger(__name__)
 class HeartbeatWorker(QThread):
     succeeded = Signal(str)
     failed = Signal(str)
+    auth_failed = Signal()
 
     def __init__(
         self,
@@ -49,6 +50,8 @@ class HeartbeatWorker(QThread):
                 if online is not False:
                     logger.warning("Heartbeat failed: %s", exc)
                 online = False
+                if exc.is_auth_error:
+                    self.auth_failed.emit()
                 self.failed.emit(str(exc))
                 wait_seconds = min(backoff, self.interval_seconds)
                 backoff = min(backoff * 2, self.interval_seconds)

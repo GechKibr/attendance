@@ -31,6 +31,11 @@ class ScanResult(str, enum.Enum):
     ERROR = "error"
 
 
+class SessionType(str, enum.Enum):
+    MORNING = "morning"
+    AFTERNOON = "afternoon"
+
+
 class RecordStatus(str, enum.Enum):
     ON_TIME = "on_time"
     LATE = "late"

@@ -33,7 +33,7 @@ def set_setting(
     payload: SettingUpdate,
     user: CurrentUser,
     db: DbSession,
-    _: object = Depends(require_permission("settings", "write")),
+    _: object = Depends(require_permission("settings", "manage")),
 ):
     value = settings_service.set_value(db, key, payload.value, user.id)
     row = db.get(SystemSetting, key)

@@ -9,6 +9,7 @@ const STATUSES = ['pending', 'approved', 'rejected', 'cancelled']
 // Local (not UTC) date, so "today" is right in every timezone
 const localToday = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
 const hhmm = (value) => (value ? String(value).slice(0, 5) : '')
+const THIS_YEAR = new Date().getFullYear()
 const num = (value) => (value == null || value === '' ? null : Number(value))
 const formatDays = (value) => { const n = num(value); return n == null ? '—' : `${n} day${n === 1 ? '' : 's'}` }
 const formatDateTime = (value) => (value ? new Date(value).toLocaleString() : '—')
@@ -250,10 +251,9 @@ function TypesTab() {
 /* ------------------------------- Balances tab ------------------------------ */
 
 function BalancesTab() {
-  const thisYear = new Date().getFullYear()
   const [employeeId, setEmployeeId] = useState('')
   const [typeId, setTypeId] = useState('')
-  const [year, setYear] = useState(String(thisYear))
+  const [year, setYear] = useState(String(THIS_YEAR))
   const { employees, types } = useLookups()
   const ready = Boolean(employeeId && typeId && year)
   const balance = useQuery({ queryKey: ['leave', 'balance', employeeId, typeId, year], queryFn: () => leaveApi.balance({ employee_id: Number(employeeId), leave_type_id: Number(typeId), year: Number(year) }), enabled: ready })

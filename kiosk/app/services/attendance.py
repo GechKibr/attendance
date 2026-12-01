@@ -23,18 +23,23 @@ class AttendanceWorker(QThread):
         frames: Sequence[bytes],
         action: str | None = None,
         queue: OfflineQueue | None = None,
+        session_type: str | None = None,
     ) -> None:
         super().__init__()
         self.client = client
         self.frames = frames
         self.action = action
         self.queue = queue
+        self.session_type = session_type
 
     def run(self) -> None:
         event_id = str(uuid.uuid4())
         try:
             result: ScanResponse = self.client.scan(
-                self.frames, action=self.action, client_event_id=event_id
+                self.frames,
+                action=self.action,
+                client_event_id=event_id,
+                session_type=self.session_type,
             )
         except ApiError as exc:
             if exc.retryable and self.queue is not None:

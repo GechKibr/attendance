@@ -12,6 +12,7 @@ const WEEKDAYS = [
   { value: 5, label: 'Fri' }, { value: 6, label: 'Sat' }, { value: 7, label: 'Sun' },
 ]
 const DEFAULT_WORKING_DAYS = [1, 2, 3, 4, 5]
+const THIS_YEAR = new Date().getFullYear()
 
 const emptyShift = { name: '', start_time: '08:00', end_time: '17:00', grace_minutes: 15, break_minutes: 60, min_full_day_minutes: '', working_days: DEFAULT_WORKING_DAYS, active: true }
 const emptyHoliday = { holiday_date: '', name: '', is_half_day: false }
@@ -161,13 +162,12 @@ function HolidayEditor({ holiday, onClose }) {
 }
 
 function HolidaysTab() {
-  const thisYear = new Date().getFullYear()
   const todayIso = localToday()
   const [search, setSearch] = useState('')
-  const [year, setYear] = useState(String(thisYear))
+  const [year, setYear] = useState(String(THIS_YEAR))
   const [editor, setEditor] = useState(null)
   const holidays = useQuery({ queryKey: ['scheduling', 'holidays'], queryFn: schedulingApi.holidays })
-  const years = useMemo(() => [...new Set([thisYear, ...(holidays.data || []).map((holiday) => Number(holiday.holiday_date.slice(0, 4)))])].sort((a, b) => b - a), [holidays.data, thisYear])
+  const years = useMemo(() => [...new Set([THIS_YEAR, ...(holidays.data || []).map((holiday) => Number(holiday.holiday_date.slice(0, 4)))])].sort((a, b) => b - a), [holidays.data])
   const rows = useMemo(() => (holidays.data || [])
     .filter((holiday) => (year === 'all' || holiday.holiday_date.startsWith(year)) && holiday.name.toLowerCase().includes(search.toLowerCase()))
     .sort((a, b) => a.holiday_date.localeCompare(b.holiday_date)), [holidays.data, search, year])

@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
@@ -9,6 +9,7 @@ from app.core.deps import CurrentDevice, CurrentUser, DbSession, require_permiss
 from app.models.attendance_correction import AttendanceCorrection
 from app.models.attendance_event import AttendanceEvent
 from app.models.attendance_record import AttendanceRecord
+from app.models.enums import SessionType
 from app.models.user import User
 from app.schemas.attendance import (
     AttendanceCorrectionCreate,
@@ -17,6 +18,8 @@ from app.schemas.attendance import (
     AttendanceEventOut,
     AttendanceQuery,
     AttendanceRecordOut,
+    DailySessionSummaryOut,
+    SessionInfoOut,
     ScanRequest,
     ScanResponse,
 )
@@ -25,6 +28,7 @@ from app.services import attendance_service, recognition_service
 router = APIRouter(tags=["attendance"])
 
 
+# ------------------------------------------------------------------ kiosk / admin scan
 @router.post("/kiosk/scan", response_model=ScanResponse)
 @service_errors
 def kiosk_scan(payload: ScanRequest, device: CurrentDevice, db: DbSession):
@@ -36,7 +40,11 @@ def kiosk_scan(payload: ScanRequest, device: CurrentDevice, db: DbSession):
         requested_action=payload.action,
         occurred_at=payload.occurred_at,
         client_event_id=payload.client_event_id,
+        force_session=payload.session_type,
     )
+    record_session = None
+    if outcome.record is not None:
+        record_session = outcome.record.session_type
     return ScanResponse(
         result=outcome.result,
         message=outcome.message,
@@ -46,6 +54,7 @@ def kiosk_scan(payload: ScanRequest, device: CurrentDevice, db: DbSession):
         scan_log_id=outcome.scan_log_id,
         event_id=outcome.event.id if outcome.event else None,
         record_id=outcome.record.id if outcome.record else None,
+        session_type=record_session,
     )
 
 
@@ -65,7 +74,11 @@ def admin_scan(
         requested_action=payload.action,
         occurred_at=payload.occurred_at,
         client_event_id=payload.client_event_id,
+        force_session=payload.session_type,
     )
+    record_session = None
+    if outcome.record is not None:
+        record_session = outcome.record.session_type
     return ScanResponse(
         result=outcome.result,
         message=outcome.message,
@@ -75,9 +88,36 @@ def admin_scan(
         scan_log_id=outcome.scan_log_id,
         event_id=outcome.event.id if outcome.event else None,
         record_id=outcome.record.id if outcome.record else None,
+        session_type=record_session,
     )
 
 
+# ------------------------------------------------------------------ session info
+@router.get("/attendance/current-session", response_model=SessionInfoOut)
+def current_session(
+    db: DbSession,
+    _: object = Depends(require_permission("attendance", "read")),
+):
+    """Return which session (morning / afternoon) is currently active or upcoming."""
+    return attendance_service.current_session_info(db)
+
+
+# ------------------------------------------------------------------ daily two-session view
+@router.get(
+    "/attendance/daily/{employee_id}",
+    response_model=DailySessionSummaryOut,
+)
+def daily_summary(
+    employee_id: int,
+    work_date: date,
+    db: DbSession,
+    _: object = Depends(require_permission("attendance", "read")),
+):
+    """Combined morning + afternoon summary for one employee on a given date."""
+    return attendance_service.daily_session_summary(db, employee_id, work_date)
+
+
+# ------------------------------------------------------------------ records (paginated list)
 @router.get("/records", response_model=list[AttendanceRecordOut])
 def list_records(
     db: DbSession,
@@ -97,6 +137,8 @@ def list_records(
         stmt = stmt.where(AttendanceRecord.work_date <= query.end_date)
     if query.status is not None:
         stmt = stmt.where(AttendanceRecord.status == query.status)
+    if query.session_type is not None:
+        stmt = stmt.where(AttendanceRecord.session_type == query.session_type)
     return db.scalars(stmt.offset(query.offset).limit(query.size)).all()
 
 
@@ -104,7 +146,7 @@ def list_records(
 def get_record(
     record_id: int,
     db: DbSession,
-    _: object = Depends(require_permission("attendance", "read_own")),
+    _: object = Depends(require_permission("attendance", "read")),
 ):
     record = db.scalar(
         select(AttendanceRecord)
@@ -116,6 +158,7 @@ def get_record(
     return record
 
 
+# ------------------------------------------------------------------ events
 @router.get("/events", response_model=list[AttendanceEventOut])
 def list_events(
     db: DbSession,
@@ -139,6 +182,7 @@ def list_events(
     return db.scalars(stmt).all()
 
 
+# ------------------------------------------------------------------ corrections
 @router.post(
     "/records/{record_id}/corrections",
     response_model=AttendanceCorrectionOut,
@@ -167,7 +211,7 @@ def list_corrections(
     db: DbSession,
     status_filter: str | None = None,
     limit: int = 100,
-    _: object = Depends(require_permission("corrections", "read")),
+    _: object = Depends(require_permission("correction", "read")),
 ):
     stmt = (
         select(AttendanceCorrection)

@@ -54,6 +54,8 @@ export const authApi = {
   login: (payload) => api.post('/auth/login', payload).then((r) => r.data),
   me: () => api.get('/auth/me').then((r) => r.data),
   logout: () => api.post('/auth/logout').then((r) => r.data),
+  sessions: () => api.get('/auth/sessions').then((r) => r.data),
+  revokeSession: (id) => api.delete(`/auth/sessions/${id}`).then((r) => r.data),
 }
 
 export const employeesApi = {
@@ -84,9 +86,21 @@ export const attendanceApi = {
   record: (id) => api.get(`/records/${id}`).then((r) => r.data),
   events: (params) => api.get('/events', { params }).then((r) => r.data),
   corrections: (params) => api.get('/corrections', { params }).then((r) => r.data),
+  requestCorrection: (recordId, payload) =>
+    api.post(`/records/${recordId}/corrections`, payload).then((r) => r.data),
   reviewCorrection: (id, payload) => api.post(`/corrections/${id}/review`, payload).then((r) => r.data),
+  recomputeRecord: (id) => api.post(`/records/${id}/recompute`).then((r) => r.data),
   dailyReport: (params) => api.get('/reports/daily', { params }).then((r) => r.data),
+  dailyCsv: (params) => api.get('/reports/daily.csv', { params, responseType: 'text' }).then((r) => r.data),
   dailySummary: (params) => api.get('/reports/daily/summary', { params }).then((r) => r.data),
+  employeeReport: (employeeId, params) =>
+    api.get(`/reports/employee/${employeeId}`, { params }).then((r) => r.data),
+  monthlyReport: (params) => api.get('/reports/monthly', { params }).then((r) => r.data),
+  presentNow: () => api.get('/reports/present-now').then((r) => r.data),
+  // Two-session endpoints
+  currentSession: () => api.get('/attendance/current-session').then((r) => r.data),
+  dailySessionSummary: (employeeId, workDate) =>
+    api.get(`/attendance/daily/${employeeId}`, { params: { work_date: workDate } }).then((r) => r.data),
 }
 
 export const adminApi = {
@@ -127,6 +141,7 @@ export const devicesApi = {
 
 export const workflowApi = {
   recordConsent: (payload) => api.post('/enrollment/consents', payload).then((r) => r.data),
+  withdrawConsent: (employeeId) => api.post(`/enrollment/consents/${employeeId}/withdraw`).then((r) => r.data),
   enrollmentSessions: (params) => api.get('/enrollment/sessions', { params }).then((r) => r.data),
   startEnrollment: (employeeId) => api.post('/enrollment/sessions', null, { params: { employee_id: employeeId } }).then((r) => r.data),
   uploadEnrollmentPhotos: (id, files) => {
@@ -137,6 +152,7 @@ export const workflowApi = {
   submitEnrollment: (id) => api.post(`/enrollment/sessions/${id}/submit`).then((r) => r.data),
   reviewEnrollment: (id, payload) => api.post(`/enrollment/sessions/${id}/review`, payload).then((r) => r.data),
   templates: (params) => api.get('/enrollment/templates', { params }).then((r) => r.data),
+  deleteTemplate: (id) => api.delete(`/enrollment/templates/${id}`),
 }
 
 

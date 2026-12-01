@@ -49,22 +49,46 @@ DEFAULT_SETTINGS = {
         240,
         "Worked minutes below this => half_day (a shift's min_full_day_minutes overrides it)",
     ),
+    # --- Two-session schedule (times in HH:MM, Africa/Addis_Ababa / org timezone) ---
+    # Ethiopian clock note: 02:30 wall clock = 08:30 standard time (Ethiopian clock adds 6 hours)
+    # The values below are in STANDARD (Gregorian) wall-clock time as stored in the database.
+    "attendance.morning_start": (
+        "08:30",
+        "Morning session start time (HH:MM in org timezone, standard clock)",
+    ),
+    "attendance.morning_end": (
+        "12:00",
+        "Morning session end time (HH:MM in org timezone, standard clock)",
+    ),
+    "attendance.afternoon_start": (
+        "13:30",
+        "Afternoon session start time (HH:MM in org timezone, standard clock)",
+    ),
+    "attendance.afternoon_end": (
+        "17:30",
+        "Afternoon session end time (HH:MM in org timezone, standard clock)",
+    ),
+    "attendance.grace_minutes": (
+        15,
+        "Minutes after session start before a check-in counts as late",
+    ),
+    "attendance.lunch_break_minutes": (
+        90,
+        "Lunch break duration excluded from total worked minutes",
+    ),
 }
 
 DEFAULT_PERMISSIONS = [
     ("employee", "read"),
-    ("employee", "create"),
-    ("employee", "read_own"),
-    ("employee", "update"),
-    ("employee", "deactivate"),
+    ("employee", "manage"),
     ("face", "enroll"),
-    ("face", "review"),
-    ("face", "delete"),
     ("attendance", "read"),
-    ("attendance", "read_own"),
     ("attendance", "write"),
     ("correction", "request"),
+    ("correction", "read"),
     ("correction", "review"),
+    ("certificate","manage"),
+    ("certificate","read"),
     ("leave", "request"),
     ("leave", "review"),
     ("shift", "read"),
@@ -73,15 +97,12 @@ DEFAULT_PERMISSIONS = [
     ("report", "read"),
     ("report", "export"),
     ("settings", "read"),
-    ("settings", "write"),
-    ("user", "manage"),
+    ("settings", "manage"),
     ("audit", "read"),
-    ("position", "create"),
-    ("position", "update"),
+    ("position", "manage"),
     ("position", "read"),
     ("department", "read"),
-    ("department", "update"),
-    ("department", "create"),
+    ("department", "manage"),
 ]
 
 DEFAULT_ROLES = {
@@ -94,7 +115,6 @@ DEFAULT_ROLES = {
         "leave:review",
         "shift:*",
         "report:*",
-        "audit:read",
     ],
     "manager": [
         "employee:read",
@@ -103,7 +123,7 @@ DEFAULT_ROLES = {
         "leave:review",
         "report:read",
     ],
-    "employee": ["attendance:read_own", "correction:request", "leave:request"],
+    "employee": ["correction:request", "leave:request"],
 }
 
 DEFAULT_LEAVE_TYPES = [

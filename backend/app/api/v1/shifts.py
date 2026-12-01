@@ -95,7 +95,7 @@ def create_assignment(
 
 @router.get("/holidays", response_model=list[HolidayOut])
 def list_holidays(
-    db: DbSession, _: object = Depends(require_permission("shift", "read"))
+    db: DbSession, _: object = Depends(require_permission("holiday", "read"))
 ):
     return db.scalars(select(Holiday).order_by(Holiday.holiday_date)).all()
 
@@ -106,7 +106,7 @@ def list_holidays(
 def create_holiday(
     payload: HolidayCreate,
     db: DbSession,
-    _: object = Depends(require_permission("shift", "write")),
+    _: object = Depends(require_permission("holiday", "manage")),
 ):
     row = Holiday(**payload.model_dump())
     db.add(row)
@@ -126,7 +126,7 @@ def update_holiday(
     holiday_id: int,
     payload: HolidayUpdate,
     db: DbSession,
-    _: object = Depends(require_permission("shift", "write")),
+    _: object = Depends(require_permission("holiday", "manage")),
 ):
     row = db.get(Holiday, holiday_id)
     if row is None:

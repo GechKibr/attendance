@@ -220,6 +220,7 @@ def process_scan(
     occurred_at: datetime | None = None,
     client_event_id: str | None = None,
     now: datetime | None = None,
+    force_session=None,  # SessionType | None — passed to record_punch
 ) -> ScanOutcome:
     """Process one kiosk scan (a burst of frames). Commits. Never raises for 'normal' failures:
     inspect ScanOutcome.result instead."""
@@ -361,7 +362,16 @@ def process_scan(
         )
 
     # --- check-in or check-out ---
-    action, _, _, _ = attendance_service.next_event_type(db, emp_id, punch_time)
+    # Resolve session first so we can pass session context to next_event_type
+    work_date, session_type = attendance_service.resolve_session(
+        db, punch_time, force_session=force_session
+    )
+    record_check = attendance_service._get_record(db, emp_id, work_date, session_type)
+    action = (
+        EventType.CHECK_IN
+        if record_check is None or record_check.check_in is None
+        else EventType.CHECK_OUT
+    )
     if requested_action is not None and requested_action != action:
         if requested_action == EventType.CHECK_IN:
             log = finish(
@@ -410,6 +420,7 @@ def process_scan(
         scan_log_id=log.id,
         match_score=score,
         client_event_id=client_event_id,
+        force_session=force_session,
     )
     db.commit()
     return ScanOutcome(

@@ -90,7 +90,7 @@ def create_employee(
     request: Request,
     payload: EmployeeCreate,
     db: DbSession,
-    _: User = Depends(require_permission("employee", "create")),
+    _: User = Depends(require_permission("employee", "manage")),
 ):
     employee = Employee(**payload.model_dump())
     db.add(employee)
@@ -110,7 +110,7 @@ def get_employee(
     employee_id: int,
     request: Request,
     db: DbSession,
-    _: User = Depends(require_permission("employee", "read_own")),
+    _: User = Depends(require_permission("employee", "read")),
 ):
     employee = db.scalar(
         select(Employee)
@@ -128,7 +128,7 @@ def update_employee(
     request: Request,
     payload: EmployeeUpdate,
     db: DbSession,
-    _: User = Depends(require_permission("employee", "update")),
+    _: User = Depends(require_permission("employee", "manage")),
 ):
     employee = db.get(Employee, employee_id)
     if employee is None:
@@ -151,7 +151,7 @@ def deactivate_employee(
     employee_id: int,
     request: Request,
     db: DbSession,
-    _: User = Depends(require_permission("employee", "deactivate")),
+    _: User = Depends(require_permission("employee", "manage")),
 ):
     employee = db.get(Employee, employee_id)
     if employee is None:
@@ -171,7 +171,7 @@ async def upload_employee_photo(
     request: Request,
     db: DbSession,
     photo: UploadFile = File(..., description="JPEG, PNG, or WebP image; max 5 MB"),
-    user: User = Depends(require_permission("employee", "read_own")),
+    user: User = Depends(require_permission("employee", "manage")),
 ):
     """Upload or replace the profile photo for an employee.
 
@@ -184,7 +184,7 @@ async def upload_employee_photo(
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Employee not found.")
 
     # Check authorisation: either has employee:update, or is managing own photo
-    has_update = user.has_permission("employee", "update")
+    has_update = user.has_permission("employee", "manage")
     if not has_update and not _can_manage_own_photo(user, employee_id):
         raise HTTPException(
             status.HTTP_403_FORBIDDEN,
@@ -236,7 +236,7 @@ async def upload_employee_photo(
 def get_employee_photo(
     employee_id: int,
     db: DbSession,
-    _: User = Depends(require_permission("employee", "read_own")),
+    _: User = Depends(require_permission("employee", "read")),
 ):
     """Return the raw image bytes for an employee's profile photo.
 
@@ -269,7 +269,7 @@ def get_employee_photo(
 def delete_employee_photo(
     employee_id: int,
     db: DbSession,
-    user: User = Depends(require_permission("employee", "read_own")),
+    user: User = Depends(require_permission("employee", "manage")),
 ):
     """Remove an employee's profile photo.
 
@@ -281,7 +281,7 @@ def delete_employee_photo(
     if employee is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Employee not found.")
 
-    has_update = user.has_permission("employee", "update")
+    has_update = user.has_permission("employee", "manage")
     if not has_update and not _can_manage_own_photo(user, employee_id):
         raise HTTPException(
             status.HTTP_403_FORBIDDEN,
@@ -313,7 +313,7 @@ def list_departments(
 def create_department(
     payload: DepartmentCreate,
     db: DbSession,
-    _: User = Depends(require_permission("department", "create")),
+    _: User = Depends(require_permission("department", "manage")),
 ):
     department = Department(**payload.model_dump())
     db.add(department)
@@ -335,7 +335,7 @@ def update_department(
     department_id: int,
     payload: DepartmentUpdate,
     db: DbSession,
-    _: User = Depends(require_permission("department", "update")),
+    _: User = Depends(require_permission("department", "manage")),
 ):
     department = db.get(Department, department_id)
     if department is None:
@@ -362,7 +362,7 @@ def list_positions(
 def create_position(
     payload: PositionCreate,
     db: DbSession,
-    _: User = Depends(require_permission("position", "create")),
+    _: User = Depends(require_permission("position", "manage")),
 ):
     position = Position(**payload.model_dump())
     db.add(position)
@@ -384,7 +384,7 @@ def update_position(
     position_id: int,
     payload: PositionUpdate,
     db: DbSession,
-    _: User = Depends(require_permission("position", "update")),
+    _: User = Depends(require_permission("position", "manage")),
 ):
     position = db.get(Position, position_id)
     if position is None:

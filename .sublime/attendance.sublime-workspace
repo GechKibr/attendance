@@ -4,6 +4,10 @@
 		"selected_items":
 		[
 			[
+				"re",
+				"request"
+			],
+			[
 				"depar",
 				"department"
 			],
@@ -32,11 +36,11 @@
 		"selected_items":
 		[
 			[
-				"deb",
-				"Debugger: Start"
+				"de",
+				"Debugger: Pause"
 			],
 			[
-				"de",
+				"deb",
 				"Debugger: Start"
 			],
 			[
@@ -84,17 +88,43 @@
 	},
 	"expanded_folders":
 	[
-		"/home/ubuntu/attendance",
-		"/home/ubuntu/attendance/backend",
-		"/home/ubuntu/attendance/backend/app",
-		"/home/ubuntu/attendance/backend/app/api",
-		"/home/ubuntu/attendance/backend/app/api/v1",
-		"/home/ubuntu/attendance/backend/app/core",
-		"/home/ubuntu/attendance/backend/app/models",
-		"/home/ubuntu/attendance/backend/app/schemas"
+		"/home/ubuntu/attendance"
 	],
 	"file_history":
 	[
+		"/home/ubuntu/attendance/kiosk/.env.example",
+		"/home/ubuntu/attendance/kiosk/.env",
+		"/home/ubuntu/attendance/kiosk/app/utils/session.py",
+		"/home/ubuntu/attendance/backend/.env",
+		"/home/ubuntu/attendance/backend/app/services/recognition_service.py",
+		"/home/ubuntu/attendance/frontend/src/pages/EnrollmentConsentPage.jsx",
+		"/home/ubuntu/attendance/backend/app/models/attendance_record.py",
+		"/home/ubuntu/attendance/frontend/src/pages/AttendanceRecordsPage.jsx",
+		"/home/ubuntu/attendance/backend/.gitignore",
+		"/home/ubuntu/attendance/.gitignore",
+		"/home/ubuntu/attendance/kiosk/.gitignore",
+		"/home/ubuntu/attendance/kiosk/app/config.py",
+		"/home/ubuntu/attendance/backend/scripts/seed_permissions.py",
+		"/home/ubuntu/attendance/backend/app/api/v1/settings.py",
+		"/home/ubuntu/attendance/backend/app/models/seed_data.py",
+		"/home/ubuntu/attendance/backend/app/api/v1/shifts.py",
+		"/home/ubuntu/attendance/backend/app/api/v1/employees.py",
+		"/home/ubuntu/attendance/backend/app/api/v1/attendance.py",
+		"/home/ubuntu/attendance/backend/app/api/v1/access_control.py",
+		"/home/ubuntu/attendance/backend/app/schemas/common.py",
+		"/home/ubuntu/attendance/frontend/src/components/Layout.jsx",
+		"/home/ubuntu/attendance/backend/app/core/deps.py",
+		"/home/ubuntu/attendance/backend/app/api/v1/common.py",
+		"/home/ubuntu/attendance/backend/app/models/mixins.py",
+		"/home/ubuntu/attendance/backend/app/models/enums.py",
+		"/home/ubuntu/attendance/backend/app/services/audit_service.py",
+		"/home/ubuntu/attendance/backend/app/services/enrollment_service.py",
+		"/home/ubuntu/attendance/backend/app/api/v1/enrollment.py",
+		"/home/ubuntu/attendance/backend/app/services/settings_service.py",
+		"/home/ubuntu/attendance/backend/alembic/versions/fdca18522eed_add_certificate_to_employees.py",
+		"/home/ubuntu/attendance/backend/app/models/__init__.py",
+		"/home/ubuntu/attendance/backend/alembic/env.py",
+		"/home/ubuntu/attendance/backend/alembic/versions/6b3d00bbf8c3_initial_database_schema.py",
 		"/home/ubuntu/attendance/backend/app/api/v1/router.py",
 		"/home/ubuntu/attendance/backend/app/api/v1/certificates.py",
 		"/home/ubuntu/attendance/backend/app/core/config.py",
@@ -102,10 +132,8 @@
 		"/home/ubuntu/attendance/frontend/src/index.css",
 		"/home/ubuntu/attendance/frontend/src/pages/EmployeesPage.jsx",
 		"/home/ubuntu/attendance/backend/app/schemas/employee.py",
-		"/home/ubuntu/attendance/backend/app/models/enums.py",
 		"/home/ubuntu/attendance/frontend/src/api/client.js",
 		"/home/ubuntu/attendance/frontend/src/pages/OperationsPage.jsx",
-		"/home/ubuntu/attendance/frontend/src/components/Layout.jsx",
 		"/home/ubuntu/attendance/frontend/src/App.jsx",
 		"/home/ubuntu/attendance/frontend/src/pages/ShiftsHolidaysPage.jsx",
 		"/home/ubuntu/Desktop/react-course/react-basics.html",
@@ -113,22 +141,12 @@
 		"/home/ubuntu/attendance/kiosk/README.md",
 		"/home/ubuntu/attendance/kiosk/app/__init__.py",
 		"/home/ubuntu/attendance/kiosk/main.py",
-		"/home/ubuntu/attendance/backend/.env",
 		"/home/ubuntu/attendance/backend/app/core/security.py",
 		"/home/ubuntu/attendance/backend/app/models/auth_session.py",
-		"/home/ubuntu/attendance/backend/app/core/deps.py",
-		"/home/ubuntu/attendance/backend/app/api/v1/employees.py",
-		"/home/ubuntu/attendance/backend/app/schemas/common.py",
 		"/home/ubuntu/attendance/frontend/src/pages/LoginPage.jsx",
-		"/home/ubuntu/attendance/backend/app/api/v1/attendance.py",
-		"/home/ubuntu/attendance/backend/app/models/mixins.py",
-		"/home/ubuntu/attendance/backend/scripts/seed_permissions.py",
-		"/home/ubuntu/attendance/backend/app/models/seed_data.py",
 		"/home/ubuntu/attendance/backend/app/api/v1/auth.py",
 		"/home/ubuntu/attendance/backend/app/core/clock.py",
 		"/home/ubuntu/attendance/backend/app/schemas/attendance.py",
-		"/home/ubuntu/attendance/backend/app/services/settings_service.py",
-		"/home/ubuntu/attendance/backend/app/services/recognition_service.py",
 		"/home/ubuntu/attendance/.sublime/attendance.sublime-project",
 		"/home/ubuntu/.config/sublime-text/Packages/User/LiveServerPlus.sublime-settings",
 		"/home/ubuntu/attendance/.sublime/attendance.sublime-workspace",
@@ -144,7 +162,6 @@
 		"/home/ubuntu/attendance/backend/app/routers/routers.py",
 		"/home/ubuntu/attendance/backend/app/app.py",
 		"/home/ubuntu/attendance/backend/.env.example",
-		"/home/ubuntu/attendance/backend/.gitignore",
 		"/home/ubuntu/attendance/backend/tests/test_enroll.py",
 		"/home/ubuntu/attendance/backend/app/services/face_recognition.py",
 		"/home/ubuntu/attendance/frontend/src/pages/EnrollPage.css",
@@ -174,6 +191,19 @@
 		"case_sensitive": false,
 		"find_history":
 		[
+			"LATE_MARGIN",
+			"EARLY_MARGIN",
+			"MAX_FUTURE",
+			"MAX_PAST",
+			"MAX_FRAMES",
+			"MAX_IMAGE_BYTES",
+			"device",
+			"manage",
+			"correction",
+			"audit",
+			"certificate",
+			"navigation",
+			"DEFAULT_SETTINGS",
 			"Field",
 			"BaseModel",
 			"FIELD_LABELS",
@@ -235,7 +265,7 @@
 	"menu_visible": true,
 	"output.Debugger":
 	{
-		"height": 187.0,
+		"height": 148.0,
 		"history":
 		[
 		]
@@ -318,7 +348,7 @@
 	"show_open_files": false,
 	"show_tabs": true,
 	"side_bar_visible": true,
-	"side_bar_width": 295.0,
+	"side_bar_width": 208.0,
 	"status_bar_visible": true,
 	"template_settings":
 	{

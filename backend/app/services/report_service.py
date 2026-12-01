@@ -35,6 +35,7 @@ def _row(rec: AttendanceRecord, emp: Employee, dept_name: str) -> dict:
     return {
         "record_id": rec.id,
         "work_date": rec.work_date,
+        "session_type": rec.session_type.value if rec.session_type else None,
         "employee_id": emp.id,
         "employee_code": emp.employee_code,
         "employee_name": emp.full_name,

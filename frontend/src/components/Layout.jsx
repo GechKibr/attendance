@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import {
-  Award,Activity, Bell, BriefcaseBusiness, CalendarDays, Camera, ChevronLeft, ClipboardCheck, Clock3, FileBarChart,
+  Award, Activity, Bell, BriefcaseBusiness, CalendarDays, Camera, ChevronLeft, ClipboardCheck, Clock3, FileBarChart,
   KeyRound, LayoutDashboard, LogIn, LogOut, LogOut as LogOutIcon, Menu, Monitor, Moon, Settings, ShieldCheck, Sun, Users, X,
+  ShieldOff, Fingerprint,
 } from 'lucide-react'
 import { useAuthStore } from '../store/authStore'
 import { useQuery } from '@tanstack/react-query'
@@ -12,7 +13,6 @@ const navigation = [
   ['/', 'Dashboard', LayoutDashboard],
   ['/employees', 'Employees', Users],
   ['/certificates', 'Certificates', Award],
-  ['/enrollment', 'Face enrollment', Camera],
   ['/attendance', 'Attendance', ClipboardCheck],
   ['/kiosk', 'Kiosk', Monitor],
   ['/shifts', 'Shifts & holidays', CalendarDays],
@@ -22,8 +22,11 @@ const navigation = [
   ['/notifications', 'Notifications', Bell],
   ['/audit', 'Audit logs', ShieldCheck],
   ['/settings', 'Settings', Settings],
+  ['/enrollment/consents', 'Enrollment consents', ShieldOff],
+  ['/enrollment/templates', 'Face templates', Fingerprint],
   ['/admin/departments', 'Departments', BriefcaseBusiness],
   ['/admin/users', 'User Management', Users],
+  ['/admin/sessions', 'Sessions', ShieldCheck],
   ['/admin/face-registration', 'Face Registration', Camera],
   ['/admin/check-in', 'Attendance Check-in', LogIn],
   ['/admin/check-out', 'Attendance Check-out', LogOutIcon],
@@ -42,8 +45,8 @@ export default function Layout({ theme, setTheme }) {
   const title = navigation.find(([path]) => path !== '/' && location.pathname.startsWith(path))?.[1] || 'Dashboard'
   const allowed = (label) => {
     if (user?.is_superuser || label === 'Dashboard' || label === 'Kiosk') return true
-    if (['Departments', 'User Management', 'Positions', 'Roles', 'Permissions', 'Face Registration', 'Attendance Check-in', 'Attendance Check-out', 'Attendance Records'].includes(label)) return false
-    const map = { Employees: 'employee:read', 'Face enrollment': 'face:enroll', Attendance: 'attendance:read', 'Shifts & holidays': 'shift:read', 'Leave management': 'leave:request', Reports: 'report:read', Devices: 'device:manage', Notifications: true, 'Audit logs': 'audit:read', Settings: 'settings:read', Departments: 'employee:read', Positions: 'employee:read', Roles: true, Permissions: true }
+    if (['Departments', 'User Management', 'Sessions', 'Positions', 'Roles', 'Permissions', 'Face Registration', 'Attendance Check-in', 'Attendance Check-out', 'Attendance Records', 'Enrollment consents', 'Face templates'].includes(label)) return false
+    const map = { Employees: 'employee:read', 'Face enrollment': 'face:enroll', Attendance: 'attendance:read', 'Shifts & holidays': 'shift:read', 'Leave management': 'leave:request', Reports: 'report:read', Devices: 'device:manage', Notifications: true, 'Audit logs': 'audit:read', Settings: 'settings:read', Departments: 'employee:read', Positions: 'employee:read', Roles: true, Permissions: true, Certificates: 'employee:read' }
     return map[label] === true || user?.permissions?.includes(map[label])
   }
   return <div className={`app-shell ${collapsed ? 'sidebar-collapsed' : ''}`}>

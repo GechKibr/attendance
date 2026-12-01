@@ -14,13 +14,13 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
-from app.models.enums import RecordStatus
+from app.models.enums import RecordStatus, SessionType
 from app.models.mixins import TimestampMixin, str_enum
 
 
 class AttendanceRecord(TimestampMixin, Base):
-    """One row per employee per work day (derived summary used by reports).
-    A nightly job must create rows for days with no punches (absent/holiday/day_off/on_leave)."""
+    """One row per employee per work day per session (morning / afternoon).
+    A nightly job creates rows for days with no punches (absent/holiday/day_off/on_leave)."""
 
     __tablename__ = "attendance_records"
 
@@ -31,6 +31,10 @@ class AttendanceRecord(TimestampMixin, Base):
     work_date: Mapped[date] = mapped_column(
         Date, nullable=False
     )  # day the shift STARTED
+    # morning or afternoon session; NULL kept for legacy / shift-based records
+    session_type: Mapped[SessionType | None] = mapped_column(
+        str_enum(SessionType, "session_type"), nullable=True
+    )
     shift_id: Mapped[int | None] = mapped_column(
         ForeignKey("shifts.id", ondelete="SET NULL")
     )
@@ -67,7 +71,11 @@ class AttendanceRecord(TimestampMixin, Base):
     )
 
     __table_args__ = (
-        UniqueConstraint("employee_id", "work_date", name="employee_work_date"),
+        # Legacy constraint kept via name; replaced below by composite unique
+        UniqueConstraint(
+            "employee_id", "work_date", "session_type",
+            name="employee_work_date_session"
+        ),
         CheckConstraint(
             "check_out IS NULL OR check_in IS NULL OR check_out > check_in",
             name="out_after_in",

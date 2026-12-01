@@ -30,8 +30,30 @@ export function EmptyState({ title = 'Nothing here yet', description = 'New acti
   return <div className="empty"><CheckCircle2 size={28} /><strong>{title}</strong><span>{description}</span></div>
 }
 
+function fmtErrorDetail(detail) {
+  if (!detail) return ''
+  if (typeof detail === 'string') return detail
+  if (Array.isArray(detail)) {
+    return detail.map((item) => {
+      const field = [...(item.loc || [])].reverse().find((p) => typeof p === 'string' && p !== 'body')
+      const message = String(item.msg || 'is invalid').replace(/^Value error, /, '')
+      return field ? `${field}: ${message}` : message
+    }).join(' · ')
+  }
+  if (typeof detail === 'object') return detail.message || JSON.stringify(detail)
+  return String(detail)
+}
+
 export function ErrorState({ error, onRetry }) {
-  return <div className="error-state"><AlertCircle size={20} /><span>{error?.response?.data?.detail || error?.message || 'Unable to load this data.'}</span>{onRetry && <Button variant="ghost" onClick={onRetry}>Retry</Button>}</div>
+  const detail = error?.response?.data?.detail
+  const msg = detail
+    ? fmtErrorDetail(detail)
+    : error?.response?.data?.message || error?.message || 'Unable to load this data.'
+  return <div className="error-state">
+    <AlertCircle size={20} />
+    <span>{msg}</span>
+    {onRetry && <Button variant="ghost" onClick={onRetry}>Retry</Button>}
+  </div>
 }
 
 export function SearchBox({ value, onChange, placeholder = 'Search…' }) {

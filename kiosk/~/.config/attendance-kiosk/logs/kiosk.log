@@ -1,0 +1,29 @@
+2026-12-01 09:41:55,571 INFO app.camera.camera_worker: Camera 0 streaming
+2026-12-01 09:41:56,296 WARNING app.services.api_client: Backend unreachable (ConnectError) for /api/v1/devices/heartbeat
+2026-12-01 09:41:56,296 WARNING app.services.heartbeat: Heartbeat failed: Backend is unavailable.
+2026-12-01 09:41:57,299 WARNING app.services.api_client: Backend unreachable (ConnectError) for /api/v1/devices/heartbeat
+2026-12-01 09:41:59,301 WARNING app.services.api_client: Backend unreachable (ConnectError) for /api/v1/devices/heartbeat
+2026-12-01 09:42:03,302 WARNING app.services.api_client: Backend unreachable (ConnectError) for /api/v1/devices/heartbeat
+2026-12-01 09:42:11,304 WARNING app.services.api_client: Backend unreachable (ConnectError) for /api/v1/devices/heartbeat
+2026-12-01 09:42:49,335 WARNING app.services.api_client: Backend unreachable (ConnectError) for /api/v1/devices/heartbeat
+2026-12-01 09:42:49,336 WARNING app.services.heartbeat: Heartbeat failed: Backend is unavailable.
+2026-12-01 09:42:49,985 INFO app.camera.camera_worker: Camera 0 streaming
+2026-12-01 09:42:50,340 WARNING app.services.api_client: Backend unreachable (ConnectError) for /api/v1/devices/heartbeat
+2026-12-01 09:42:52,342 WARNING app.services.api_client: Backend unreachable (ConnectError) for /api/v1/devices/heartbeat
+2026-12-01 09:42:56,346 WARNING app.services.api_client: Backend unreachable (ConnectError) for /api/v1/devices/heartbeat
+2026-12-01 09:43:04,348 WARNING app.services.api_client: Backend unreachable (ConnectError) for /api/v1/devices/heartbeat
+2026-12-01 09:43:10,331 INFO app.ui.settings_dialog: Settings saved: camera_index=2
+2026-12-01 09:44:54,352 INFO app.camera.camera_worker: Camera 0 streaming
+2026-12-01 09:44:58,715 WARNING app.services.api_client: Backend returned HTTP 401 for POST /api/v1/devices/heartbeat
+2026-12-01 09:44:58,716 WARNING app.services.heartbeat: Heartbeat failed: This device is not authorized. Contact an administrator.
+2026-12-01 09:44:59,745 WARNING app.services.api_client: Backend returned HTTP 401 for POST /api/v1/devices/heartbeat
+2026-12-01 09:45:01,754 WARNING app.services.api_client: Backend returned HTTP 401 for POST /api/v1/devices/heartbeat
+2026-12-01 09:45:05,763 WARNING app.services.api_client: Backend returned HTTP 401 for POST /api/v1/devices/heartbeat
+2026-12-01 09:45:13,773 WARNING app.services.api_client: Backend returned HTTP 401 for POST /api/v1/devices/heartbeat
+2026-12-01 09:51:54,333 INFO app.camera.camera_worker: Camera 0 streaming
+2026-12-01 09:51:54,663 INFO app.services.heartbeat: Heartbeat OK, device online
+2026-12-01 09:52:58,809 INFO app.services.attendance: Scan event=e4b01a87-460f-449c-897f-4958de030ffc action=check_in result=unknown_face
+2026-12-01 09:53:04,388 INFO app.services.attendance: Scan event=37b9f6c1-b537-4608-8b63-9e87b4cc622d action=check_in result=unknown_face
+2026-12-01 09:53:06,030 INFO app.services.attendance: Scan event=ac10488a-0dc5-442c-a5f4-dab74c6a2d52 action=check_in result=unknown_face
+2026-12-01 09:53:25,302 INFO app.services.attendance: Scan event=7541c9b9-7ec7-4edc-8fe1-1c01756d398f action=check_out result=unknown_face
+2026-12-01 09:53:34,389 INFO app.services.attendance: Scan event=06449b8c-33cd-4e0b-b9f0-2b6c689b8f54 action=check_in result=unknown_face
