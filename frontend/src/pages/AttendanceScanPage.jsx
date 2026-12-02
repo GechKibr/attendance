@@ -68,7 +68,7 @@ export default function AttendanceScanPage({ action }) {
   return (
     <>
       <PageHeader
-        eyebrow="EMPLOYEE ATTENDANCE"
+        eyebrow="Attendance"
         title={`Attendance ${label}`}
         description={`Use the PC camera to identify an employee and record a backend-authoritative ${label.toLowerCase()}.`}
         action={<Button variant="secondary" onClick={reset}>Reset scan</Button>}

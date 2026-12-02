@@ -52,7 +52,7 @@ function OrganizationPage({ kind }) {
   const { data = [], isLoading, error, refetch } = useQuery({ queryKey: ['admin', config.title], queryFn: config.query })
   const filtered = data.filter((item) => `${item[config.name]} ${item.description || ''}`.toLowerCase().includes(search.toLowerCase()))
   return <>
-    <PageHeader eyebrow="ORGANIZATION & ACCESS MANAGEMENT" title={config.title} description={config.description} action={<Button onClick={() => setEditor({})}><Plus size={17} />Create {config.singular}</Button>} />
+    <PageHeader eyebrow="Organization" title={config.title} description={config.description} action={<Button onClick={() => setEditor({})}><Plus size={17} />Create {config.singular}</Button>} />
     <Card>
       <div className="toolbar"><SearchBox value={search} onChange={setSearch} placeholder={`Search ${config.title.toLowerCase()}…`} /><span className="muted">{data.length} total</span></div>
       {isLoading ? <div className="table-loading" /> : error ? <ErrorState error={error} onRetry={refetch} /> : filtered.length === 0 ? <EmptyState title={search ? 'No matches found' : `No ${config.title.toLowerCase()} yet`} description={search ? 'Try a different search term.' : `Create your first ${config.singular.toLowerCase()} to get started.`} /> :
@@ -80,7 +80,7 @@ function RolesPage() {
   const updateRole = useMutation({ mutationFn: ({ id, payload }) => adminApi.updateRole(id, payload), onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['admin', 'Roles'] }); setSelectedRole(null) } })
   const updateUser = useMutation({ mutationFn: ({ id, roleIds }) => adminApi.updateUser(id, { role_ids: roleIds }), onSuccess: () => queryClient.invalidateQueries({ queryKey: ['admin', 'Users'] }) })
   return <>
-    <PageHeader eyebrow="ORGANIZATION & ACCESS MANAGEMENT" title="Roles" description="Define reusable access profiles for the workspace." action={<Button onClick={() => setEditor({})}><Plus size={17} />Create Role</Button>} />
+    <PageHeader eyebrow="Access Management" title="Roles" description="Define reusable access profiles for the workspace." action={<Button onClick={() => setEditor({})}><Plus size={17} />Create Role</Button>} />
     <Card><div className="toolbar"><SearchBox value={search} onChange={setSearch} placeholder="Search roles…" /><span className="muted">{roles.length} total</span></div>
       {isLoading ? <div className="table-loading" /> : error ? <ErrorState error={error} onRetry={refetch} /> : filtered.length === 0 ? <EmptyState title="No roles found" description="Create a role to begin configuring access." /> :
         <div className="table-wrap"><table><thead><tr><th>Role</th><th>Description</th><th>Permissions</th><th>Users</th><th>Actions</th></tr></thead><tbody>{filtered.map((role) => <tr key={role.id}><td><strong>{role.name}</strong>{role.is_system && <span className="system-label">System</span>}</td><td className="muted">{role.description || '—'}</td><td>{role.permissions.length}</td><td>{users.filter((user) => user.roles.some((userRole) => userRole.id === role.id)).length}</td><td><Button variant="ghost" onClick={() => setSelectedRole(role)}><KeyRound size={15} />Manage access</Button>{!role.is_system && <Button variant="ghost" onClick={() => setEditor(role)}><Edit3 size={15} />Edit</Button>}</td></tr>)}</tbody></table></div>}</Card>
@@ -121,7 +121,7 @@ export default function AdminManagementPage({ kind }) {
   const user = useAuthStore((state) => state.user)
   if (!user?.is_superuser) return <Card><EmptyState title="Administrator access required" description="This area is restricted to superusers." /></Card>
   if (kind === 'roles') return <RolesPage />
-  if (kind === 'permissions') return <><PageHeader eyebrow="ORGANIZATION & ACCESS MANAGEMENT" title="Permissions" description="Review the permission catalogue available for role configuration." /><Card><PermissionCatalogueLoader /></Card></>
+  if (kind === 'permissions') return <><PageHeader eyebrow="Access Management" title="Permissions" description="Review the permission catalogue available for role configuration." /><Card><PermissionCatalogueLoader /></Card></>
   return <OrganizationPage kind={kind} />
 }
 

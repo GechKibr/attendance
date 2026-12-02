@@ -87,7 +87,7 @@ export default function EnrollmentTemplatesPage() {
   return (
     <>
       <PageHeader
-        eyebrow="ENROLLMENT"
+        eyebrow="Enrollment"
         title="Face Templates"
         description="Review and manage stored biometric face templates used for attendance recognition."
       />

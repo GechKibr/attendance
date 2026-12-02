@@ -108,7 +108,7 @@ export default function CertificatesPage() {
   const count = (s) => (all.data ? all.data.filter((c) => c.status === s).length : '—')
   const handleFile = async (certificate, download) => { setFileError(''); try { await openFile(certificate, download) } catch (error) { setFileError(getErrorMessage(error)) } }
   return <div>
-    <PageHeader eyebrow="PEOPLE" title="Certificates" description="Keep each employee’s certificates and qualifications, and track expiry dates." action={<Button onClick={() => setEditor({})} disabled={!employees.data}><Plus size={17} />Add certificate</Button>} />
+    <PageHeader eyebrow="People" title="Certificates" description="Keep each employee’s certificates and qualifications, and track expiry dates." action={<Button onClick={() => setEditor({})} disabled={!employees.data}><Plus size={17} />Add certificate</Button>} />
     <div className="stats-grid">
       <StatCard label="Total" value={all.data?.length ?? '—'} icon={Award} />
       <StatCard label="Valid" value={count('valid')} icon={ShieldCheck} tone="green" />

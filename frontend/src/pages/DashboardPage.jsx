@@ -1,11 +1,15 @@
 import { useQuery } from '@tanstack/react-query'
-import { Activity, CalendarCheck, ClockAlert, UserCheck, UsersRound } from 'lucide-react'
+import {
+  Activity, CalendarCheck, ClockAlert, TrendingUp, UserCheck, UsersRound,
+} from 'lucide-react'
 import { attendanceApi, adminApi, employeesApi } from '../api/client'
 import { Card, EmptyState, ErrorState, PageHeader, StatCard, StatusBadge } from '../components/ui'
 import { useAuthStore } from '../store/authStore'
 
 const today = new Date().toISOString().slice(0, 10)
-const todayLabel = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })
+const todayLabel = new Date().toLocaleDateString(undefined, {
+  weekday: 'long', month: 'long', day: 'numeric',
+})
 
 function fmtTime(iso) {
   if (!iso) return null
@@ -14,7 +18,11 @@ function fmtTime(iso) {
 
 export default function DashboardPage() {
   const user = useAuthStore((s) => s.user)
-  const employees = useQuery({ queryKey: ['employees'], queryFn: () => employeesApi.list() })
+
+  const employees = useQuery({
+    queryKey: ['employees'],
+    queryFn: () => employeesApi.list(),
+  })
   const summary = useQuery({
     queryKey: ['attendance-summary', today],
     queryFn: () => attendanceApi.dailySummary({ work_date: today }),
@@ -39,8 +47,6 @@ export default function DashboardPage() {
 
   const total = employees.data?.length || 0
   const data = summary.data || {}
-  // /reports/daily/summary returns AttendanceSummaryOut: counts live in by_status.
-  // Fall back to the flat dict for older responses.
   const byStatus = data.by_status || data
   const count = (key) => Number(byStatus[key] ?? 0)
 
@@ -50,48 +56,63 @@ export default function DashboardPage() {
   return (
     <div>
       <PageHeader
-        eyebrow="OVERVIEW"
+        eyebrow="Overview"
         title={`Good morning, ${user?.username || 'there'}.`}
         description="Here is what is happening across your organization today."
-        action={<div className="date-pill"><CalendarCheck size={16} />{todayLabel}</div>}
+        action={
+          <div className="date-pill">
+            <CalendarCheck size={15} />
+            {todayLabel}
+          </div>
+        }
       />
 
+      {/* KPI stats */}
       <div className="stats-grid">
-        <StatCard label="Active employees" value={total} note="Current workforce" icon={UsersRound} />
+        <StatCard
+          label="Total employees"
+          value={employees.isLoading ? '—' : total}
+          note="Active workforce"
+          icon={UsersRound}
+        />
         <StatCard
           label="Present today"
-          value={present}
+          value={summary.isLoading ? '—' : present}
           note={`${count('late')} late arrival${count('late') !== 1 ? 's' : ''}`}
           icon={UserCheck}
           tone="green"
         />
         <StatCard
           label="Absent"
-          value={count('absent')}
-          note="Needs attention"
+          value={summary.isLoading ? '—' : count('absent')}
+          note="Missing check-in"
           icon={ClockAlert}
           tone="amber"
         />
         <StatCard
           label="Attendance rate"
-          value={total ? `${attendanceRate}%` : '—'}
+          value={summary.isLoading ? '—' : (total ? `${attendanceRate}%` : '—')}
           note="Based on today's records"
-          icon={Activity}
-          tone="violet"
+          icon={total && attendanceRate >= 80 ? TrendingUp : Activity}
+          tone={attendanceRate >= 80 ? 'green' : attendanceRate >= 50 ? 'amber' : 'red'}
         />
       </div>
 
       <div className="dashboard-grid">
+        {/* Today's attendance */}
         <Card>
           <div className="card-heading">
             <div>
               <h2>Today's attendance</h2>
-              <p className="muted">Latest records from the organization</p>
+              <p>Live records from your organization — {todayLabel}</p>
             </div>
             <a href="/attendance" className="text-link">View all →</a>
           </div>
+
           {records.isLoading ? (
             <div className="table-loading" />
+          ) : records.isError ? (
+            <ErrorState error={records.error} onRetry={records.refetch} />
           ) : records.data?.length ? (
             <div className="mini-list">
               {records.data.map((record) => (
@@ -104,8 +125,11 @@ export default function DashboardPage() {
                       {record.employee?.full_name || `Employee #${record.employee_id}`}
                     </strong>
                     <span>
+                      {record.employee?.employee_code
+                        ? `${record.employee.employee_code} · `
+                        : ''}
                       {fmtTime(record.check_in) || 'No check-in'}
-                      {record.check_out ? ` · ${fmtTime(record.check_out)}` : ''}
+                      {record.check_out ? ` → ${fmtTime(record.check_out)}` : ''}
                       {record.session_type ? ` · ${record.session_type}` : ''}
                     </span>
                   </div>
@@ -115,21 +139,27 @@ export default function DashboardPage() {
             </div>
           ) : (
             <EmptyState
-              title="No attendance records"
-              description="Records will appear when your team checks in."
+              title="No records yet today"
+              description="Attendance entries will appear here as your team checks in."
             />
           )}
         </Card>
 
+        {/* Recent notifications */}
         <Card>
           <div className="card-heading">
             <div>
               <h2>Recent notifications</h2>
-              <p className="muted">Stay on top of approvals and alerts</p>
+              <p>Approvals, alerts, and workspace activity</p>
             </div>
             <a href="/notifications" className="text-link">See all →</a>
           </div>
-          {notifications.data?.length ? (
+
+          {notifications.isLoading ? (
+            <div className="table-loading" />
+          ) : notifications.isError ? (
+            <ErrorState error={notifications.error} onRetry={notifications.refetch} />
+          ) : notifications.data?.length ? (
             <div className="notification-list">
               {notifications.data.map((n) => (
                 <div className="notification-item" key={n.id}>
@@ -137,13 +167,20 @@ export default function DashboardPage() {
                   <div>
                     <strong>{n.title}</strong>
                     <span>{n.body || n.type}</span>
-                    <small>{new Date(n.created_at).toLocaleDateString()}</small>
+                    <small>
+                      {new Date(n.created_at).toLocaleDateString(undefined, {
+                        month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit',
+                      })}
+                    </small>
                   </div>
                 </div>
               ))}
             </div>
           ) : (
-            <EmptyState title="All caught up" description="There are no recent notifications." />
+            <EmptyState
+              title="All caught up"
+              description="No recent notifications."
+            />
           )}
         </Card>
       </div>

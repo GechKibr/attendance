@@ -122,7 +122,7 @@ export default function AuditLogsPage() {
   return (
     <>
       <PageHeader
-        eyebrow="WORKSPACE"
+        eyebrow="Workspace"
         title="Audit Logs"
         description="A traceable history of important actions across the workspace."
       />

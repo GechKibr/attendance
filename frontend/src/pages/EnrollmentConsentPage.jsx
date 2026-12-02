@@ -228,7 +228,7 @@ export default function EnrollmentConsentPage() {
   return (
     <>
       <PageHeader
-        eyebrow="ENROLLMENT"
+        eyebrow="Enrollment"
         title="Consent Management"
         description="Record and withdraw employee biometric consent for face recognition."
         action={

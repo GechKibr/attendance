@@ -157,7 +157,7 @@ export default function AttendanceRecordsPage() {
   return (
     <>
       <PageHeader
-        eyebrow="EMPLOYEE ATTENDANCE"
+        eyebrow="Attendance"
         title="Attendance Records"
         description="Review session-level attendance records and work durations."
       />

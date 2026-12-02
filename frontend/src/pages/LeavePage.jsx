@@ -285,7 +285,7 @@ export default function LeavePage() {
   const [active, setActive] = useState('requests')
   const Active = tabs.find((tab) => tab.id === active).component
   return <div>
-    <PageHeader eyebrow="WORKSPACE" title="Leave management" description="Review requests, configure leave types, and track employee balances." />
+    <PageHeader eyebrow="Workspace" title="Leave management" description="Review requests, configure leave types, and track employee balances." />
     <div className="tab-bar" role="tablist">{tabs.map(({ id, label, icon: Icon }) => <button key={id} type="button" role="tab" aria-selected={active === id} className={`tab-btn ${active === id ? 'active' : ''}`} onClick={() => setActive(id)}><Icon size={16} />{label}</button>)}</div>
     <Active />
   </div>

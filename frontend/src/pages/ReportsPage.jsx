@@ -193,6 +193,7 @@ function MonthlyTab() {
       }),
   })
 
+  const now = new Date()
   const years = Array.from({ length: 5 }, (_, i) => now.getFullYear() - i)
   const months = [
     'January', 'February', 'March', 'April', 'May', 'June',
@@ -305,7 +306,7 @@ export default function ReportsPage() {
   return (
     <div>
       <PageHeader
-        eyebrow="WORKSPACE"
+        eyebrow="Workspace"
         title="Reports"
         description="Attendance reporting — daily session breakdown and monthly employee summaries."
       />

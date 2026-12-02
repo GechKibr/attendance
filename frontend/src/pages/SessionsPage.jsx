@@ -64,7 +64,7 @@ export default function SessionsPage() {
   return (
     <>
       <PageHeader
-        eyebrow="SECURITY"
+        eyebrow="Security"
         title="Active Sessions"
         description="Review and revoke active user sessions across the workspace."
         action={

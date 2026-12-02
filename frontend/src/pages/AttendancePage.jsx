@@ -200,7 +200,7 @@ export default function AttendancePage() {
   return (
     <div>
       <PageHeader
-        eyebrow="OPERATIONS"
+        eyebrow="Operations"
         title="Attendance"
         description="Daily attendance — morning and afternoon sessions."
         action={

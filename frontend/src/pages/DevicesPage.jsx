@@ -153,7 +153,7 @@ function DeviceDetails({ deviceId, onEdit, onDelete }) {
   return <div className="device-details-layout">
     <Card>
       <div className="card-heading">
-        <div><p className="eyebrow">DEVICE DETAILS</p><h2>{current.name}</h2></div>
+        <div><p className="eyebrow" style={{ margin: 0, marginBottom: 4 }}>Device Details</p><h2 style={{ margin: 0 }}>{current.name}</h2></div>
         <div className="table-actions">
           <Button variant="secondary" onClick={() => onEdit(current)}><Edit3 size={15} />Edit</Button>
           <Button variant="danger" onClick={() => onDelete(current)}><Trash2 size={15} />Delete</Button>
@@ -202,9 +202,9 @@ export default function DevicesPage() {
 
   if (deviceId) {
     return <>
-      <PageHeader eyebrow="DEVICES" title="Device details" description="Review connection health and recent kiosk heartbeats." action={<Button variant="secondary" onClick={() => navigate('/devices')}>Back to devices</Button>} />
+      <PageHeader eyebrow="Devices" title="Device details" description="Review connection health and recent kiosk heartbeats." action={<Button variant="secondary" onClick={() => navigate('/devices')}>Back to devices</Button>} />
       <PermissionGate permission="device:manage" fallback={<Card><EmptyState title="Device management access required" description="Your account does not have permission to view device details." /></Card>}>
-        {successMsg && <div className="form-error" style={{ background: '#e7f7ef', color: 'var(--green)', marginBottom: 16 }}>{successMsg}</div>}
+        {successMsg && <div className="form-error" style={{ background: 'var(--success-soft)', color: 'var(--success)', border: '1px solid rgba(22,163,74,.2)', marginBottom: 16 }}>{successMsg}</div>}
         <DeviceDetails
           deviceId={Number(deviceId)}
           onEdit={(device) => setEditor(device)}
@@ -223,8 +223,8 @@ export default function DevicesPage() {
   }
 
   return <PermissionGate permission="device:manage" fallback={<Card><EmptyState title="Device management access required" description="Your account does not have permission to view registered devices." /></Card>}>
-    <PageHeader eyebrow="OPERATIONS" title="Devices" description="Register kiosks and monitor their connection health." action={<Button onClick={() => openEditor(null)}><Plus size={17} />Register device</Button>} />
-    {successMsg && <div className="form-error" style={{ background: '#e7f7ef', color: 'var(--green)', marginBottom: 16 }}>{successMsg}</div>}
+    <PageHeader eyebrow="Operations" title="Devices" description="Register kiosks and monitor their connection health." action={<Button onClick={() => openEditor(null)}><Plus size={17} />Register device</Button>} />
+    {successMsg && <div className="form-error" style={{ background: 'var(--success-soft)', color: 'var(--success)', border: '1px solid rgba(22,163,74,.2)', marginBottom: 16 }}>{successMsg}</div>}
     <div className="stats-grid device-stats">
       <Card className="stat-card"><div className="stat-icon"><Server size={19} /></div><div><span className="muted">Registered</span><strong>{devices.data?.length ?? '—'}</strong></div></Card>
       <Card className="stat-card"><div className="stat-icon green"><Wifi size={19} /></div><div><span className="muted">Active</span><strong>{devices.data?.filter((device) => device.active).length ?? '—'}</strong></div></Card>

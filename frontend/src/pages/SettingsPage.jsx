@@ -150,7 +150,7 @@ export default function SettingsPage() {
   return (
     <>
       <PageHeader
-        eyebrow="WORKSPACE"
+        eyebrow="Workspace"
         title="Settings"
         description="Runtime configuration for recognition, retention, and workspace behaviour."
       />

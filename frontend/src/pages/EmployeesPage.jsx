@@ -95,7 +95,7 @@ function EmployeeAvatar({ employee, size = 34, className = '' }) {
   }
 
   return (
-    <div style={{ ...style, background: '#dedcff', color: 'var(--primary)', fontWeight: 700, fontSize: size * 0.4 }} className={`avatar soft ${className}`}>
+    <div style={{ ...style, background: 'var(--primary-soft)', color: 'var(--primary)', fontWeight: 700, fontSize: size * 0.4 }} className={`avatar soft ${className}`}>
       {initials}
     </div>
   )
@@ -321,7 +321,7 @@ export default function EmployeesPage() {
 
   return (
     <div>
-      <PageHeader eyebrow="PEOPLE" title="Employees" description="Manage your workforce and their attendance identity." action={<Button onClick={() => setEditor({})} disabled={!departments.data}><Plus size={17} />Add employee</Button>} />
+      <PageHeader eyebrow="People" title="Employees" description="Manage your workforce and their attendance identity." action={<Button onClick={() => setEditor({})} disabled={!departments.data}><Plus size={17} />Add employee</Button>} />
       <Card>
         <div className="toolbar"><SearchBox value={search} onChange={setSearch} placeholder="Search by name, code, or email" /><label className="check-label"><input type="checkbox" checked={includeInactive} onChange={(e) => setIncludeInactive(e.target.checked)} /> Include inactive</label></div>
         {deactivate.isError && <div className="form-error">{getErrorMessage(deactivate.error)}</div>}

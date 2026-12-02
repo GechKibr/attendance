@@ -276,7 +276,7 @@ export default function ShiftsHolidaysPage() {
   const [active, setActive] = useState('shifts')
   const Active = tabs.find((tab) => tab.id === active).component
   return <div>
-    <PageHeader eyebrow="WORKSPACE" title="Shifts & holidays" description="Define working hours, organization holidays, and who works which shift." />
+    <PageHeader eyebrow="Workspace" title="Shifts & holidays" description="Define working hours, organization holidays, and who works which shift." />
     <div className="tab-bar" role="tablist">{tabs.map(({ id, label, icon: Icon }) => <button key={id} type="button" role="tab" aria-selected={active === id} className={`tab-btn ${active === id ? 'active' : ''}`} onClick={() => setActive(id)}><Icon size={16} />{label}</button>)}</div>
     <Active />
   </div>
