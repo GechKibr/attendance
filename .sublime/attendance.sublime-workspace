@@ -88,19 +88,23 @@
 	},
 	"expanded_folders":
 	[
-		"/home/ubuntu/attendance"
 	],
 	"file_history":
 	[
+		"/home/ubuntu/attendance/frontend/src/api/client.js",
+		"/home/ubuntu/attendance/frontend/.env",
+		"/home/ubuntu/attendance/backend/.gitignore",
+		"/home/ubuntu/attendance/backend/.env",
+		"/home/ubuntu/attendance/backend/pyproject.toml",
+		"/home/ubuntu/attendance/backend/env.example",
+		"/home/ubuntu/attendance/backend/requirements.txt",
 		"/home/ubuntu/attendance/kiosk/.env.example",
 		"/home/ubuntu/attendance/kiosk/.env",
 		"/home/ubuntu/attendance/kiosk/app/utils/session.py",
-		"/home/ubuntu/attendance/backend/.env",
 		"/home/ubuntu/attendance/backend/app/services/recognition_service.py",
 		"/home/ubuntu/attendance/frontend/src/pages/EnrollmentConsentPage.jsx",
 		"/home/ubuntu/attendance/backend/app/models/attendance_record.py",
 		"/home/ubuntu/attendance/frontend/src/pages/AttendanceRecordsPage.jsx",
-		"/home/ubuntu/attendance/backend/.gitignore",
 		"/home/ubuntu/attendance/.gitignore",
 		"/home/ubuntu/attendance/kiosk/.gitignore",
 		"/home/ubuntu/attendance/kiosk/app/config.py",
@@ -132,7 +136,6 @@
 		"/home/ubuntu/attendance/frontend/src/index.css",
 		"/home/ubuntu/attendance/frontend/src/pages/EmployeesPage.jsx",
 		"/home/ubuntu/attendance/backend/app/schemas/employee.py",
-		"/home/ubuntu/attendance/frontend/src/api/client.js",
 		"/home/ubuntu/attendance/frontend/src/pages/OperationsPage.jsx",
 		"/home/ubuntu/attendance/frontend/src/App.jsx",
 		"/home/ubuntu/attendance/frontend/src/pages/ShiftsHolidaysPage.jsx",
@@ -191,6 +194,9 @@
 		"case_sensitive": false,
 		"find_history":
 		[
+			"networ",
+			"network error ",
+			"VITE_API_URL",
 			"LATE_MARGIN",
 			"EARLY_MARGIN",
 			"MAX_FUTURE",

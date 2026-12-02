@@ -140,7 +140,7 @@ export default function AttendancePage() {
     refetchInterval: 60_000,
   })
 
-  const records = recordsQuery.data || []
+  const records = useMemo(() => recordsQuery.data || [], [recordsQuery.data])
   const summary = summaryQuery.data || {}
   const currentSession = currentSessionQuery.data
 
@@ -170,7 +170,7 @@ export default function AttendancePage() {
       })
       const filename = `attendance-${date}.csv`
       downloadBlob(csv, filename)
-    } catch (e) {
+    } catch {
       // fall back to client-side CSV if the server export fails (e.g. permission)
       const header = 'Employee,Code,Session,Check-in,Check-out,Worked (min),Late (min),Status'
       const rows = records.map((r) =>
