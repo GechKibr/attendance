@@ -129,7 +129,6 @@ function ShiftsTab() {
         </tr>)}</tbody>
       </table></div> : <EmptyState title={search || statusFilter !== 'all' ? 'No matching shifts' : 'No shifts yet'} description={search || statusFilter !== 'all' ? 'Try changing your search or status filter.' : 'Create the first shift to define working hours.'} />}
     </Card>
-    <p className="admin-note">Shift deletion is not available in the current backend contract. Deactivate a shift instead.</p>
     {editor && <ShiftEditor shift={editor.id ? editor : null} onClose={() => setEditor(null)} />}
   </>
 }

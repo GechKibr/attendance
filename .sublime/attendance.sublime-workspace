@@ -23,6 +23,19 @@
 	},
 	"buffers":
 	[
+		{
+			"file": "/home/ubuntu/attendance/backend/.env",
+			"file_size": 2549,
+			"file_write_time": 134406900537074081,
+			"settings":
+			{
+				"buffer_size": 2549,
+				"line_ending": "Unix"
+			},
+			"undo_stack":
+			[
+			]
+		}
 	],
 	"build_system": "",
 	"build_system_choices":
@@ -88,11 +101,20 @@
 	},
 	"expanded_folders":
 	[
+		"/home/ubuntu/attendance",
+		"/home/ubuntu/attendance/backend"
 	],
 	"file_history":
 	[
+		"/home/ubuntu/attendance/frontend/src/pages/ShiftsHolidaysPage.jsx",
+		"/home/ubuntu/attendance/frontend/src/pages/UserManagementPage.jsx",
+		"/home/ubuntu/attendance/frontend/src/pages/OperationsPage.jsx",
+		"/home/ubuntu/attendance/frontend/src/pages/AdminManagementPage.jsx",
+		"/home/ubuntu/attendance/frontend/src/pages/LoginPage.jsx",
 		"/home/ubuntu/attendance/frontend/src/api/client.js",
+		"/home/ubuntu/attendance/frontend/.gitignore",
 		"/home/ubuntu/attendance/frontend/.env",
+		"/home/ubuntu/attendance/frontend/src/api/.env",
 		"/home/ubuntu/attendance/backend/.gitignore",
 		"/home/ubuntu/attendance/backend/.env",
 		"/home/ubuntu/attendance/backend/pyproject.toml",
@@ -136,9 +158,7 @@
 		"/home/ubuntu/attendance/frontend/src/index.css",
 		"/home/ubuntu/attendance/frontend/src/pages/EmployeesPage.jsx",
 		"/home/ubuntu/attendance/backend/app/schemas/employee.py",
-		"/home/ubuntu/attendance/frontend/src/pages/OperationsPage.jsx",
 		"/home/ubuntu/attendance/frontend/src/App.jsx",
-		"/home/ubuntu/attendance/frontend/src/pages/ShiftsHolidaysPage.jsx",
 		"/home/ubuntu/Desktop/react-course/react-basics.html",
 		"/home/ubuntu/attendance/kiosk/prompt.md",
 		"/home/ubuntu/attendance/kiosk/README.md",
@@ -146,7 +166,6 @@
 		"/home/ubuntu/attendance/kiosk/main.py",
 		"/home/ubuntu/attendance/backend/app/core/security.py",
 		"/home/ubuntu/attendance/backend/app/models/auth_session.py",
-		"/home/ubuntu/attendance/frontend/src/pages/LoginPage.jsx",
 		"/home/ubuntu/attendance/backend/app/api/v1/auth.py",
 		"/home/ubuntu/attendance/backend/app/core/clock.py",
 		"/home/ubuntu/attendance/backend/app/schemas/attendance.py",
@@ -194,6 +213,10 @@
 		"case_sensitive": false,
 		"find_history":
 		[
+			"System roles cannot be renamed. Role deletion is not registered by the backend.",
+			"Email, user deletion, pagination, and a separate detail endpoint are not supported by the current backend contract. Details are shown from the loaded admin user response.",
+			"Shift deletion is not available in the current backend contract. Deactivate a shift instead.",
+			"Deletion, manager assignment, employee counts, and detail endpoints are not available in the current backend contract.",
 			"networ",
 			"network error ",
 			"VITE_API_URL",
@@ -235,12 +258,45 @@
 		{
 			"sheets":
 			[
+				{
+					"buffer": 0,
+					"file": "/home/ubuntu/attendance/backend/.env",
+					"selected": true,
+					"semi_transient": true,
+					"settings":
+					{
+						"buffer_size": 2549,
+						"regions":
+						{
+						},
+						"selection":
+						[
+							[
+								286,
+								272
+							]
+						],
+						"settings":
+						{
+							"lsp_uri": "file:///home/ubuntu/attendance/backend/.env",
+							"syntax": "Packages/Text/Plain text.tmLanguage",
+							"tab_size": 4,
+							"translate_tabs_to_spaces": true
+						},
+						"translation.x": 0.0,
+						"translation.y": 0.0,
+						"zoom_level": 1.0
+					},
+					"stack_index": 0,
+					"stack_multiselect": false,
+					"type": "text"
+				}
 			]
 		}
 	],
 	"incremental_find":
 	{
-		"height": 24.0
+		"height": 22.0
 	},
 	"input":
 	{
@@ -354,7 +410,7 @@
 	"show_open_files": false,
 	"show_tabs": true,
 	"side_bar_visible": true,
-	"side_bar_width": 208.0,
+	"side_bar_width": 304.0,
 	"status_bar_visible": true,
 	"template_settings":
 	{

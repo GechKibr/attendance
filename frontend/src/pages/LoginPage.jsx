@@ -48,26 +48,15 @@ export default function LoginPage() {
             </span>
           </div>
 
-          <h1>Modern attendance management, simplified.</h1>
-          <p>
-            Face-recognition check-in, shift scheduling, leave management, and real-time
-            reporting — in one unified platform.
-          </p>
+          <h1>G-M Attendance Management System.</h1>
 
-          <div className="login-stat">
-            <strong>99.9%</strong>
-            <span>Uptime for attendance operations</span>
-          </div>
+          
         </div>
       </div>
 
       {/* Right — form panel */}
       <div className="login-form-wrap">
         <form className="login-form" onSubmit={submit} noValidate>
-          <div>
-            <h2>Sign in</h2>
-            <p className="login-subtitle">Enter your workspace credentials to continue.</p>
-          </div>
 
           {error && (
             <div className="form-error" role="alert">{error}</div>
@@ -115,9 +104,7 @@ export default function LoginPage() {
             Sign in
           </Button>
 
-          <p className="login-foot">
-            Contact your administrator if you need access.
-          </p>
+          
         </form>
       </div>
     </div>

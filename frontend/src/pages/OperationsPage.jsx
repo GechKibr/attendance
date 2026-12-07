@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Bell, CheckCheck } from 'lucide-react'
+import { CheckCheck } from 'lucide-react'
 import { adminApi } from '../api/client'
 import { Button, Card, EmptyState, ErrorState, PageHeader, StatusBadge } from '../components/ui'
 

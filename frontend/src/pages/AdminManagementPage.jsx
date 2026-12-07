@@ -58,7 +58,6 @@ function OrganizationPage({ kind }) {
       {isLoading ? <div className="table-loading" /> : error ? <ErrorState error={error} onRetry={refetch} /> : filtered.length === 0 ? <EmptyState title={search ? 'No matches found' : `No ${config.title.toLowerCase()} yet`} description={search ? 'Try a different search term.' : `Create your first ${config.singular.toLowerCase()} to get started.`} /> :
         <div className="table-wrap"><table><thead><tr><th>{config.singular}</th><th>Description</th><th>Status</th><th>Actions</th></tr></thead><tbody>{filtered.map((item) => <tr key={item.id}><td><strong>{item[config.name]}</strong></td><td className="muted">{item.description || '—'}</td><td><span className={`status status-${item.active === false ? 'inactive' : 'active'}`}>{item.active === false ? 'Inactive' : 'Active'}</span></td><td><Button variant="ghost" onClick={() => setEditor(item)}><Edit3 size={15} />Edit</Button></td></tr>)}</tbody></table></div>}
     </Card>
-    <p className="admin-note">Deletion, manager assignment, employee counts, and detail endpoints are not available in the current backend contract.</p>
     {editor && <Editor config={config} item={editor.id ? editor : null} onClose={() => setEditor(null)} />}
   </>
 }
@@ -84,7 +83,6 @@ function RolesPage() {
     <Card><div className="toolbar"><SearchBox value={search} onChange={setSearch} placeholder="Search roles…" /><span className="muted">{roles.length} total</span></div>
       {isLoading ? <div className="table-loading" /> : error ? <ErrorState error={error} onRetry={refetch} /> : filtered.length === 0 ? <EmptyState title="No roles found" description="Create a role to begin configuring access." /> :
         <div className="table-wrap"><table><thead><tr><th>Role</th><th>Description</th><th>Permissions</th><th>Users</th><th>Actions</th></tr></thead><tbody>{filtered.map((role) => <tr key={role.id}><td><strong>{role.name}</strong>{role.is_system && <span className="system-label">System</span>}</td><td className="muted">{role.description || '—'}</td><td>{role.permissions.length}</td><td>{users.filter((user) => user.roles.some((userRole) => userRole.id === role.id)).length}</td><td><Button variant="ghost" onClick={() => setSelectedRole(role)}><KeyRound size={15} />Manage access</Button>{!role.is_system && <Button variant="ghost" onClick={() => setEditor(role)}><Edit3 size={15} />Edit</Button>}</td></tr>)}</tbody></table></div>}</Card>
-    <p className="admin-note">System roles cannot be renamed. Role deletion is not registered by the backend.</p>
     {editor && <RoleEditor role={editor.id ? editor : null} onClose={() => setEditor(null)} />}
     {selectedRole && <RoleAccess role={selectedRole} permissions={permissions} users={users} updateRole={updateRole} updateUser={updateUser} onClose={() => setSelectedRole(null)} />}
   </>
